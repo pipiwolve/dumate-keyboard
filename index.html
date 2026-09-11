@@ -1,0 +1,3278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DuMate 智能键盘 · 产品方案与互动演示</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       Design tokens — DuMate 品牌蓝白
+       ============================================================ */
+    :root {
+      --blue: #3f72af;
+      --blue-soft: #dbe6f4;
+      --blue-ink: #112d4e;
+      --ink: #16202e;
+      --ink-2: #46586f;
+      --ink-3: #7b8ba1;
+      --paper: #f9f7f7;
+      --white: #ffffff;
+      --line: #e4e9f0;
+      --line-2: #eef1f6;
+      --bg: #f4f6fa;
+      --ok: #00b8a9;
+      --key: #3f72af;
+      --studio: #0b1220;
+      --radius: 16px;
+      --shadow: 0 1px 2px rgba(17, 45, 78, .05), 0 8px 24px rgba(17, 45, 78, .06);
+      --shadow-lg: 0 2px 4px rgba(17, 45, 78, .06), 0 18px 48px rgba(17, 45, 78, .10);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+    body {
+      font-family: "Noto Sans SC", "DM Sans", "PingFang SC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+    .mono { font-family: "DM Sans", ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* ============================================================
+       Top nav
+       ============================================================ */
+    .topnav {
+      position: sticky; top: 0; z-index: 50;
+      height: 60px;
+      display: flex; align-items: center; gap: 28px;
+      padding: 0 28px;
+      background: rgba(255, 255, 255, .82);
+      backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topnav .logo { display: flex; align-items: center; gap: 10px; flex: none; }
+    .topnav .logo img { width: 30px; height: 30px; border-radius: 9px; }
+    .topnav .logo b { font-size: 14px; letter-spacing: .01em; }
+    .topnav .logo span { font-size: 11px; color: var(--ink-3); display: block; margin-top: -2px; }
+    .topnav nav { display: flex; gap: 4px; overflow-x: auto; }
+    .topnav nav a {
+      flex: none; text-decoration: none; color: var(--ink-2);
+      font-size: 13px; padding: 6px 12px; border-radius: 8px;
+      transition: background .16s ease, color .16s ease;
+    }
+    .topnav nav a:hover { background: var(--blue-soft); color: var(--blue-ink); }
+    .topnav .cta {
+      margin-left: auto; flex: none;
+      font-size: 13px; font-weight: 600; text-decoration: none;
+      color: #fff; background: var(--blue);
+      padding: 8px 16px; border-radius: 9px;
+      box-shadow: 0 4px 14px rgba(63, 114, 175, .3);
+    }
+
+    /* ============================================================
+       Layout primitives
+       ============================================================ */
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+    section { padding: 78px 0; }
+    section + section { border-top: 1px solid var(--line); }
+    .eyebrow {
+      font-size: 11px; font-weight: 700; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--blue);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .eyebrow::before { content: ""; width: 18px; height: 2px; background: var(--blue); border-radius: 2px; }
+    h2.title { font-size: 30px; line-height: 1.25; letter-spacing: -.01em; margin: 14px 0 0; }
+    .lede { color: var(--ink-2); font-size: 15px; max-width: 62ch; margin-top: 12px; }
+
+    .card {
+      background: var(--white); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .grid { display: grid; gap: 16px; margin-top: 32px; }
+    .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    /* 截图：图在左、图注在右，图注不再往纵向叠一节；narrow 给近方形的榜单图限宽 */
+    .shot {
+      display: grid; grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 26px; align-items: center; margin: 32px 0 0;
+    }
+    .shot.narrow { grid-template-columns: minmax(0, 680px) 300px; }
+    .shot img {
+      display: block; width: 100%; height: auto;
+      border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .shot figcaption { font-size: 12.5px; line-height: 1.75; color: var(--ink-3); }
+
+    /* 07 / 08 两张卡：正文压短、证据块贴底并统一高度，两卡自然等高 */
+    .card.ev { display: flex; flex-direction: column; }
+    .card.ev p { margin-bottom: 16px; }
+    .card.ev .nums, .card.ev .layers { margin-top: auto; min-height: 92px; }
+    .card.ev .nums { align-items: center; }
+    .card.ev .layers { align-content: center; }
+
+    /* 卡片里的榜单数字：两个数要一眼能读到 */
+    .card .nums { display: flex; gap: 10px; margin-top: 16px; }
+    .card .nums > div {
+      flex: 1; min-width: 0;
+      background: var(--blue-soft); border-radius: 12px; padding: 10px 13px;
+    }
+    .card .nums b { display: block; font-size: 19px; letter-spacing: -.01em; color: var(--blue-ink); }
+    .card .nums span { font-size: 11.5px; line-height: 1.5; color: var(--ink-2); }
+
+    /* 08 卡里的三层能力，跟 07 的两个数字块同一位置、同一底色 */
+    .card .layers {
+      background: var(--blue-soft); border-radius: 12px; padding: 12px 14px;
+      display: grid; grid-template-columns: auto minmax(0, 1fr);
+      gap: 7px 14px; font-size: 12px; line-height: 1.5;
+    }
+    .card .layers dt { color: var(--blue-ink); font-weight: 600; white-space: nowrap; }
+    .card .layers dd { margin: 0; color: var(--ink-2); }
+    .card .layers dd.hot { color: var(--blue); font-weight: 600; }
+
+    /* ASR 改写前后：一张卡里左右分栏，中缝一枚箭头，脚注通栏 */
+    .asr {
+      display: grid; grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr);
+      margin-top: 16px;
+      background: var(--white); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow);
+    }
+    .asr .col { padding: 0 24px; }
+    .asr .col:first-child { padding-left: 0; }
+    .asr .col:last-of-type { padding-right: 0; }
+    .asr .mid {
+      border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+      display: flex; justify-content: center; align-items: flex-start;
+    }
+    .asr .mid span {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--blue-soft); color: var(--blue-ink);
+      display: grid; place-items: center; font-size: 12px; line-height: 1;
+    }
+    .asr h4 {
+      font-size: 12px; font-weight: 600; letter-spacing: .04em;
+      color: var(--ink-3); margin: 0 0 14px;
+    }
+    .asr h4 b { color: var(--blue-ink); font-weight: 600; }
+    .asr p { font-size: 14px; line-height: 1.9; color: var(--ink-2); margin: 0; }
+    .asr p em {
+      font-style: normal; color: var(--ink-3);
+      background: var(--line-2); border-radius: 4px; padding: 1px 3px;
+    }
+    /* 改写后：同一段口语重组成有结构的成稿，按「进展 / 问题与排期 / 建议」分段，不套连接词 */
+    .asr .doc { display: flex; flex-direction: column; gap: 12px; }
+    .asr .doc p { font-size: 14px; line-height: 1.75; color: var(--ink); }
+    .asr .note {
+      margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line-2);
+      font-size: 12.5px; line-height: 1.7; color: var(--ink-3);
+    }
+
+    /* ============================================================
+       Hero
+       ============================================================ */
+    .hero { padding: 92px 0 78px; border-top: 0; }
+    .hero .kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600; color: var(--blue-ink);
+      background: var(--blue-soft); padding: 6px 14px; border-radius: 999px;
+    }
+    .hero .kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+    .hero h1 {
+      font-size: 52px; line-height: 1.12; letter-spacing: -.025em;
+      margin: 22px 0 0; max-width: 20ch;
+    }
+    .hero h1 em { font-style: normal; color: var(--blue); }
+    .hero p.sub { font-size: 17px; color: var(--ink-2); max-width: 56ch; margin-top: 20px; }
+    /* hero 两栏：左文案、右产品渲染图（画面自带页面底色 #f4f6fa，所以不做卡片、不要描边投影） */
+    .hero-grid {
+      display: grid; grid-template-columns: minmax(0, 1fr) 460px;
+      gap: 56px; align-items: center;
+    }
+    .hero-visual { margin: 0; line-height: 0; }
+    .hero-visual img { display: block; width: 100%; height: auto; }
+    .hero .stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+    .stat {
+      background: var(--white); border: 1px solid var(--line);
+      border-radius: 14px; padding: 14px 20px; box-shadow: var(--shadow);
+    }
+    .stat b { display: block; font-size: 22px; letter-spacing: -.01em; }
+    .stat span { font-size: 12px; color: var(--ink-3); }
+
+    /* ============================================================
+       Misc atoms
+       ============================================================ */
+    .pill {
+      display: inline-block; font-size: 12px; padding: 4px 11px; border-radius: 999px;
+      background: var(--blue-soft); color: var(--blue-ink); font-weight: 500;
+    }
+    .spec-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .spec-list span {
+      font-size: 12px; color: var(--ink-2);
+      border: 1px solid var(--line); background: var(--white);
+      padding: 5px 12px; border-radius: 999px;
+    }
+    .feature h3 { font-size: 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 9px; }
+    .feature h3 i {
+      width: 26px; height: 26px; flex: none; border-radius: 8px;
+      background: var(--blue-soft); color: var(--blue-ink);
+      display: grid; place-items: center; font-size: 13px; font-style: normal; font-weight: 700;
+    }
+    .feature p { font-size: 13.5px; color: var(--ink-2); }
+
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.tbl th, table.tbl td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+    table.tbl th { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
+    table.tbl tr:last-child td { border-bottom: 0; }
+    table.tbl td b { color: var(--blue-ink); }
+    .tbl-wrap { overflow-x: auto; margin-top: 26px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+    /* 转化链路 */
+    .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 26px; }
+    .chain .node {
+      font-size: 13px; background: var(--white); border: 1px solid var(--line);
+      border-radius: 10px; padding: 9px 14px; box-shadow: var(--shadow);
+    }
+    .chain .node.hot { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+    .chain .arrow { color: var(--ink-3); font-size: 13px; }
+
+    /* 路线图 */
+    .road { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
+    .road .step { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+    .road .step .tag { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--blue); }
+    .road .step h4 { font-size: 16px; margin: 8px 0 10px; }
+    .road .step ul { list-style: none; font-size: 13px; color: var(--ink-2); }
+    .road .step li { padding-left: 15px; position: relative; margin-bottom: 6px; }
+    .road .step li::before { content: ""; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: var(--blue); opacity: .5; }
+
+    /* ============================================================
+       Demo section — left 3D stage / right DuMate app
+       ============================================================ */
+    #demo { padding-bottom: 90px; }
+    .demo-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .demo-hint { font-size: 12.5px; color: var(--ink-3); text-align: right; line-height: 1.9; }
+    .demo-hint kbd {
+      font-family: "DM Sans", monospace; font-size: 11px;
+      border: 1px solid var(--line); background: var(--white);
+      padding: 1px 6px; border-radius: 5px; color: var(--ink-2);
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 44fr 56fr;
+      gap: 18px;
+      margin-top: 30px;
+      height: min(760px, 82vh);
+      min-height: 560px;
+    }
+
+    /* ---- 左：3D 键盘舞台（深色卡片） ---- */
+    .pane-kb {
+      position: relative; overflow: hidden;
+      background: var(--studio);
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column;
+    }
+    #stage { position: absolute; inset: 0; touch-action: none; }
+    #stage canvas { display: block; }
+    #vignette {
+      position: absolute; inset: 0;
+      z-index: 2; pointer-events: none;
+      background: radial-gradient(ellipse at 42% 44%, transparent 52%, rgba(3, 7, 14, .5) 100%);
+    }
+    #fallback {
+      display: none; position: absolute; inset: 0; z-index: 3;
+      align-items: center; justify-content: center; text-align: center; padding: 40px;
+      color: #8eb0d6; font-size: 13px; line-height: 1.7;
+    }
+    #fallback.show { display: flex; }
+
+    .kb-top {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 4;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 18px 0; pointer-events: none;
+    }
+    .kb-brand { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
+    .kb-brand img { width: 32px; height: 32px; border-radius: 10px; }
+    .kb-brand b { font-size: 13px; color: #f9f7f7; display: block; }
+    .kb-brand span { font-size: 10.5px; color: rgba(249, 247, 247, .5); }
+    .kb-badge {
+      pointer-events: auto; font-size: 10.5px; letter-spacing: .08em;
+      color: rgba(249, 247, 247, .78);
+      border: 1px solid rgba(249, 247, 247, .16);
+      background: rgba(17, 45, 78, .4); backdrop-filter: blur(12px);
+      padding: 6px 11px; border-radius: 999px;
+    }
+    .views { position: absolute; left: 18px; top: 62px; z-index: 4; display: flex; gap: 5px; }
+    .views button {
+      appearance: none; cursor: pointer; font-family: inherit;
+      font-size: 11.5px; color: rgba(249, 247, 247, .72);
+      border: 1px solid rgba(249, 247, 247, .14);
+      background: rgba(17, 29, 48, .62); backdrop-filter: blur(10px);
+      padding: 5px 12px; border-radius: 999px; transition: all .18s ease;
+    }
+    .views button:hover { border-color: rgba(63, 114, 175, .85); color: #fff; }
+    .views button.on { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 4px 14px rgba(63, 114, 175, .4); }
+
+    .kb-dock {
+      position: relative; z-index: 5; margin-top: auto;
+      flex: none;
+      background: linear-gradient(180deg, rgba(11, 18, 32, 0) 0%, rgba(11, 18, 32, .92) 26%, rgba(11, 18, 32, .98) 100%);
+      padding: 14px 18px 16px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #dbe2ef; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--ok); box-shadow: 0 0 0 4px rgba(0, 184, 169, .15); }
+    .dot.listen { background: #f6416c; box-shadow: 0 0 0 4px rgba(246, 65, 108, .18); animation: pulse 1s infinite; }
+    .dot.busy { background: var(--key); box-shadow: 0 0 0 4px rgba(63, 114, 175, .22); }
+    @keyframes pulse { 50% { transform: scale(1.25); opacity: .7; } }
+
+    .flow { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      font-size: 10.5px; padding: 4px 8px; border-radius: 999px;
+      background: rgba(249, 247, 247, .06); border: 1px solid rgba(249, 247, 247, .08);
+      color: rgba(249, 247, 247, .55); transition: all .25s ease;
+    }
+    .chip.on { background: rgba(63, 114, 175, .45); border-color: var(--blue); color: #fff; }
+
+    .kb-line { font-size: 12px; color: rgba(249, 247, 247, .82); line-height: 1.55; min-height: 19px; }
+    .kb-line em { color: #8eb0d6; font-style: normal; }
+    .kb-line b { color: #fff; }
+    .options {
+      flex: none; max-height: 106px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .options .opt {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; padding: 5px 10px; border-radius: 8px;
+      color: rgba(249, 247, 247, .62);
+      background: rgba(249, 247, 247, .05);
+      border: 1px solid rgba(249, 247, 247, .08);
+      transition: all .2s ease;
+    }
+    .options .opt.sel {
+      color: #fff; background: rgba(63, 114, 175, .42);
+      border-color: var(--blue);
+    }
+    .options .opt.sel span:last-child { font-size: 10px; color: #8eb0d6; }
+    .kb-actions { display: flex; gap: 8px; margin-top: auto; }
+    .kb-actions button {
+      flex: 1; height: 32px; border-radius: 9px; cursor: pointer;
+      font-family: inherit; font-size: 12.5px; font-weight: 600; transition: all .18s ease;
+    }
+    .kb-actions .primary { border: 0; background: #f9f7f7; color: var(--blue-ink); }
+    .kb-actions .ghost { border: 1px solid rgba(249, 247, 247, .18); background: transparent; color: #f9f7f7; }
+    .kb-actions .primary:hover { filter: brightness(.95); }
+    .kb-actions .ghost:hover { background: rgba(249, 247, 247, .07); }
+
+    /* 出厂按键（悬浮在舞台右上，紧凑网格） */
+    .keypad {
+      position: absolute; right: 18px; top: 62px; z-index: 4;
+      width: 168px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+    }
+    .key-btn {
+      appearance: none; text-align: left; cursor: pointer; font-family: inherit;
+      border: 1px solid rgba(249, 247, 247, .12);
+      background: rgba(17, 29, 48, .62); backdrop-filter: blur(10px);
+      color: #f9f7f7; border-radius: 9px; padding: 7px 8px;
+      transition: all .18s ease;
+    }
+    .key-btn:hover { border-color: rgba(63, 114, 175, .8); background: rgba(63, 114, 175, .2); }
+    .key-btn.active { border-color: var(--key); background: rgba(63, 114, 175, .34); }
+    .key-btn b { display: block; font-size: 10.5px; line-height: 1.3; }
+    .key-btn span { display: block; font-size: 9px; opacity: .5; margin-top: 2px; }
+
+    /* ---- 右：DuMate 应用复刻（浅色卡片） ---- */
+    .pane-app {
+      background: var(--white); border: 1px solid var(--line);
+      border-radius: 20px; overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column;
+    }
+    .app-chrome {
+      height: 34px; flex: none; display: flex; align-items: center; gap: 7px;
+      padding: 0 14px; background: #f1f3f7; border-bottom: 1px solid var(--line);
+    }
+    .app-chrome i { width: 10px; height: 10px; border-radius: 50%; background: #d7dce4; }
+    .app-chrome .addr {
+      margin-left: 12px; font-size: 11px; color: var(--ink-3);
+      background: #fff; border: 1px solid var(--line);
+      padding: 3px 12px; border-radius: 999px;
+    }
+    .app-chrome .win-badge {
+      margin-left: auto; font-size: 10.5px; color: var(--blue-ink);
+      background: var(--blue-soft); padding: 3px 10px; border-radius: 999px; font-weight: 600;
+    }
+
+    .app {
+      flex: 1; min-height: 0;
+      display: grid; grid-template-columns: 178px minmax(0, 1fr) 168px;
+      font-size: 12.5px; color: #26303d;
+      background: #fff;
+      transition: filter .5s ease, opacity .5s ease, transform .5s ease;
+    }
+    /* 侧边键唤醒：应用从「后台」回到「前台」 */
+    .app.dim { filter: saturate(.45) brightness(.97); opacity: .55; transform: scale(.985); }
+
+    /* 左栏 */
+    .r-left { background: #fafbfc; border-right: 1px solid var(--line-2); display: flex; flex-direction: column; padding: 12px 10px 10px; min-height: 0; }
+    .r-left .nav-item {
+      display: flex; align-items: center; gap: 9px;
+      padding: 7px 9px; border-radius: 8px; color: #3d4a5c; font-size: 12.5px;
+    }
+    .r-left .nav-item .ic { width: 15px; text-align: center; opacity: .62; font-size: 12px; }
+    .r-left .nav-item.hot { background: #eef1f6; font-weight: 600; }
+    .r-left .grp { font-size: 10.5px; color: var(--ink-3); margin: 14px 0 6px; padding-left: 9px; }
+    .r-left .hist { overflow-y: auto; min-height: 0; flex: 1; }
+    .r-left .hist .item {
+      font-size: 12px; color: #4a5768; padding: 6px 9px; border-radius: 7px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .r-left .hist .item .spin {
+      margin-left: auto; width: 10px; height: 10px; flex: none;
+      border: 1.5px solid #cfd7e2; border-top-color: var(--blue);
+      border-radius: 50%; animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .r-left .hist .item.on { background: #eef1f6; color: #1d2735; font-weight: 500; }
+    .r-left .promo {
+      margin-top: 8px; flex: none;
+      background: #f4f7fb; border: 1px solid var(--line-2); border-radius: 11px;
+      padding: 8px 10px; display: flex; align-items: center; gap: 8px;
+    }
+    .r-left .promo img { width: 26px; height: 26px; flex: none; }
+    .r-left .promo b { font-size: 12px; display: block; }
+    .r-left .promo span { font-size: 10px; color: var(--ink-3); }
+    .r-left .me { display: flex; align-items: center; gap: 8px; padding: 10px 9px 2px; flex: none; font-size: 12px; }
+    .r-left .me i {
+      width: 20px; height: 20px; border-radius: 50%; background: #1d2735; color: #fff;
+      display: grid; place-items: center; font-size: 10px; font-weight: 700; font-style: normal;
+    }
+
+    /* 中栏 */
+    .r-mid { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #fff; position: relative; }
+    .r-mid .head {
+      flex: none; height: 42px; display: flex; align-items: center; gap: 10px;
+      padding: 0 14px; border-bottom: 1px solid var(--line-2);
+    }
+    .r-mid .head .ttl {
+      flex: 1; text-align: center; font-size: 13px; font-weight: 600; color: #1d2735;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: opacity .3s ease;
+    }
+    .r-mid .head .state { font-size: 11px; color: var(--ink-3); flex: none; }
+    .r-mid .head .state.run { color: var(--blue); }
+    .r-mid .head .ic { color: #9aa6b6; font-size: 12px; flex: none; }
+
+    /* 旋钮的「上下」落在对话区：鼠标停进 DuMate 窗口、或正在拖旋钮时点亮这块 */
+    .r-mid.scroll-target .stream { box-shadow: inset 0 0 0 2px rgba(63, 114, 175, .40); border-radius: 10px; }
+    .knob-hint {
+      position: absolute; top: 50px; right: 16px; z-index: 3;
+      font-size: 10.5px; color: #fff; background: rgba(63, 114, 175, .92);
+      padding: 4px 9px; border-radius: 99px; pointer-events: none;
+      opacity: 0; transform: translateY(-4px); transition: opacity .2s ease, transform .2s ease;
+    }
+    .r-mid.scroll-target .knob-hint { opacity: 1; transform: none; }
+
+    .stream { flex: 1; overflow-y: auto; min-height: 0; padding: 16px 16px 8px; scroll-behavior: smooth; }
+    .stream::-webkit-scrollbar { width: 7px; }
+    .stream::-webkit-scrollbar-thumb { background: #dfe4ec; border-radius: 99px; }
+    .stream::-webkit-scrollbar-thumb:hover { background: #cbd3de; }
+
+    .blk { margin-bottom: 13px; animation: fadeUp .34s cubic-bezier(.2, .7, .3, 1) both; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+
+    .tool {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11.5px; color: #4a5768;
+      background: #f1f3f7; border-radius: 7px; padding: 4px 9px;
+    }
+    .tool .lang { color: #8a95a5; font-size: 10px; }
+    .think { display: flex; gap: 9px; color: #6b7789; font-size: 12.5px; line-height: 1.72; }
+    .think .mark {
+      width: 17px; height: 17px; flex: none; margin-top: 2px;
+      border: 1.2px solid #ccd4e0; border-radius: 50%;
+      display: grid; place-items: center; font-size: 9px; color: #9aa6b6;
+    }
+    .think .cursor { display: inline-block; width: 6px; height: 13px; background: var(--blue); vertical-align: -2px; animation: blink 1s steps(2) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .user-bubble {
+      margin-left: auto; max-width: 74%;
+      background: #eef2f8; color: #1d2735;
+      border-radius: 13px 13px 3px 13px;
+      padding: 9px 13px; font-size: 12.5px; line-height: 1.65;
+    }
+    .sys-flag { font-size: 11px; color: var(--ink-3); text-align: right; }
+
+    .searchbox { border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
+    .searchbox .q {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 12px; font-size: 12px; color: #2b3546; border-bottom: 1px solid var(--line-2);
+      background: #fbfcfd;
+    }
+    .searchbox .q .ic { color: var(--blue); font-size: 11px; }
+    .searchbox .q .n { margin-left: auto; font-size: 10.5px; color: var(--ink-3); }
+    .searchbox .hit {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 12px; font-size: 11.5px; color: #3d4a5c;
+      border-bottom: 1px solid var(--line-2);
+    }
+    .searchbox .hit:last-child { border-bottom: 0; }
+    .searchbox .hit .fav { width: 13px; height: 13px; flex: none; border-radius: 3px; background: var(--blue-soft); display: grid; place-items: center; font-size: 8px; color: var(--blue); }
+    .searchbox .hit .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .searchbox .hit .dom { flex: none; font-size: 10.5px; color: var(--ink-3); }
+
+    .empty-state {
+      height: 100%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 12px; color: var(--ink-3);
+    }
+    .empty-state img { width: 46px; height: 46px; border-radius: 14px; opacity: .95; }
+    .empty-state b { font-size: 14px; color: #2b3546; font-weight: 600; }
+    .empty-state span { font-size: 12px; }
+
+    /* 输入区 */
+    .composer-wrap { flex: none; padding: 8px 16px 12px; position: relative; }
+    .composer {
+      border: 1px solid var(--line); border-radius: 15px;
+      padding: 11px 13px; background: #fff;
+      box-shadow: 0 1px 3px rgba(17, 45, 78, .04);
+      transition: border-color .25s ease, box-shadow .25s ease;
+    }
+    .composer.focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(63, 114, 175, .12); }
+    .composer .ph { color: #a6b0bf; font-size: 12.5px; }
+    .composer .txt { color: #1d2735; font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; }
+    .composer .bottom { display: flex; align-items: center; margin-top: 9px; }
+    .composer .bottom .plus { color: #9aa6b6; font-size: 15px; }
+    .composer .bottom .send {
+      margin-left: auto; width: 26px; height: 26px; border-radius: 50%;
+      background: #1d2735; color: #fff; display: grid; place-items: center; font-size: 12px;
+    }
+    .composer .bottom .send.stop { border-radius: 8px; }
+    .wave { display: flex; align-items: flex-end; gap: 2.5px; height: 20px; margin-top: 4px; }
+    .wave i { width: 3px; background: var(--blue); border-radius: 2px; height: 4px; transition: height .09s linear; }
+
+    .foot-note { text-align: center; font-size: 10.5px; color: #a6b0bf; margin-top: 7px; }
+
+    /* 技能面板弹出层 */
+    .popover {
+      position: absolute; left: 16px; right: 16px; bottom: calc(100% - 2px);
+      background: #fff; border: 1px solid var(--line); border-radius: 13px;
+      box-shadow: 0 -6px 30px rgba(17, 45, 78, .13);
+      overflow: hidden;
+      animation: fadeUp .22s cubic-bezier(.2, .7, .3, 1) both;
+    }
+    .popover .p-head {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px; border-bottom: 1px solid var(--line-2);
+      font-size: 11px; color: var(--ink-3); background: #fbfcfd;
+    }
+    .popover .p-head .k {
+      font-family: "DM Sans", monospace; font-size: 10.5px;
+      border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; color: var(--ink-2);
+    }
+    .popover .p-head .hint { margin-left: auto; }
+    .popover .list { max-height: 176px; overflow-y: auto; padding: 5px; }
+    .popover .list::-webkit-scrollbar { width: 6px; }
+    .popover .list::-webkit-scrollbar-thumb { background: #dfe4ec; border-radius: 99px; }
+    .popover .row {
+      display: flex; align-items: center; gap: 9px;
+      padding: 7px 9px; border-radius: 8px; font-size: 12.5px; color: #3d4a5c;
+      transition: background .18s ease, color .18s ease;
+    }
+    .popover .row .ic { width: 16px; text-align: center; opacity: .6; font-size: 11px; }
+    .popover .row .knob-mark { margin-left: auto; font-size: 10px; color: var(--ink-3); opacity: 0; }
+    .popover .row.sel { background: #eef2f8; color: #1d2735; font-weight: 600; }
+    .popover .row.sel .knob-mark { opacity: 1; color: var(--blue); }
+    .popover .p-foot {
+      padding: 7px 12px; border-top: 1px solid var(--line-2);
+      font-size: 10.5px; color: var(--ink-3); background: #fbfcfd;
+    }
+
+    /* 右栏 */
+    .r-right { background: #fafbfc; border-left: 1px solid var(--line-2); padding: 12px 11px; overflow-y: auto; min-height: 0; }
+    .r-right .sec + .sec { margin-top: 16px; }
+    .r-right .sec > .h {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11.5px; color: #4a5768; font-weight: 600; margin-bottom: 7px;
+    }
+    .r-right .sec > .h .cnt { margin-left: auto; color: var(--ink-3); font-weight: 400; }
+    .r-right .step {
+      display: flex; gap: 8px; font-size: 11.5px; color: #4a5768;
+      padding: 5px 0; line-height: 1.5; align-items: flex-start;
+      transition: color .2s ease;
+    }
+    .r-right .step .mk { flex: none; width: 14px; text-align: center; font-size: 10px; }
+    .r-right .step.done { color: #8a95a5; }
+    .r-right .step.done .mk { color: var(--ok); }
+    .r-right .step.run { color: #1d2735; font-weight: 600; }
+    .r-right .step.run .mk { color: var(--blue); }
+    .r-right .step.todo .mk { color: #b9c2cf; }
+    .r-right .file {
+      display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: #3d4a5c; padding: 4px 0;
+    }
+    .r-right .file .ext {
+      width: 15px; height: 15px; flex: none; border-radius: 4px;
+      display: grid; place-items: center; font-size: 7.5px; font-weight: 700;
+      background: #e7edf6; color: #4a6fa5;
+    }
+    .r-right .call {
+      display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: #3d4a5c;
+      background: #fff; border: 1px solid var(--line-2); border-radius: 8px;
+      padding: 5px 8px; margin-bottom: 4px;
+    }
+
+    /* 轻提示 */
+    .toast {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      bottom: 92px; z-index: 9;
+      background: rgba(29, 39, 53, .93); color: #fff;
+      font-size: 12px; padding: 7px 15px; border-radius: 999px;
+      animation: fadeUp .22s ease both; pointer-events: none;
+    }
+
+    /* ============================================================
+       Responsive
+       ============================================================ */
+    @media (max-width: 1080px) {
+      .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split { grid-template-columns: 1fr; height: auto; }
+      .pane-kb { height: 560px; }
+      .pane-app { height: 640px; }
+      .hero h1 { font-size: 40px; }
+    }
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+      .hero-visual { max-width: 440px; }
+      .shot, .shot.narrow { grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+    }
+    @media (max-width: 820px) {
+      .g3, .g2, .road { grid-template-columns: 1fr; }
+      .asr { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      .asr .col { padding: 0; }
+      .asr .mid { display: none; }
+      .asr .col:last-of-type { border-top: 1px solid var(--line-2); padding-top: 20px; }
+      .wrap { padding: 0 18px; }
+      .app { grid-template-columns: minmax(0, 1fr); }
+      .r-left, .r-right { display: none; }
+      .topnav nav { display: none; }
+      .demo-hint { text-align: left; }
+      section { padding: 54px 0; }
+      .hero h1 { font-size: 32px; }
+      .keypad { display: none; }
+    }
+
+    /* ============================================================
+       能力生态 — 3D 星图 + 说明面板
+       ============================================================ */
+    #eco { padding-bottom: 90px; }
+    .eco {
+      display: grid; grid-template-columns: minmax(0, 1fr) 440px;
+      gap: 18px; margin-top: 30px;
+      /* 面板高度决定星图的成像尺寸：太矮标签会挤，太高环外面会空一圈 */
+      height: min(560px, 62vh); min-height: 520px;
+    }
+
+    /* ---- 左：3D 星图，延续演示区的深色卡片语言 ---- */
+    .pane-eco {
+      position: relative; overflow: hidden;
+      background: var(--studio); border-radius: 20px; box-shadow: var(--shadow-lg);
+    }
+    #stage2 { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+    #stage2.grabbing { cursor: grabbing; }
+    #stage2 canvas { display: block; }
+    #vignette2 {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background: radial-gradient(ellipse at 50% 46%, transparent 44%, rgba(3, 7, 14, .58) 100%);
+    }
+    #fallback2 {
+      display: none; position: absolute; inset: 0; z-index: 5;
+      align-items: center; justify-content: center; text-align: center; padding: 40px;
+      color: #8eb0d6; font-size: 13px; line-height: 1.7;
+    }
+    #fallback2.show { display: flex; }
+
+    /* ---- 节点名：DOM 层。每帧按 3D 投影摆位，字号不随景深变化，字始终是清晰的 ---- */
+    .eco-labels { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+    .eco-labels.off { display: none; }
+    .eco-chip {
+      position: absolute; top: 0; left: 0;
+      padding: 4px 10px 5px; border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, .14); background: rgba(9, 16, 30, .8);
+      white-space: nowrap; will-change: transform;
+    }
+    /* 行高写死：摆位代码按固定高度算间距，别再让字体继承的行高把它撑大 */
+    .eco-chip b { display: block; font-size: 12.5px; line-height: 15px; font-weight: 600; color: #dce9f7; }
+    .eco-chip i { display: block; font-size: 10.5px; line-height: 13px; font-style: normal; color: #7f9dbe; }
+    .eco-chip.agent { border-color: rgba(110, 168, 220, .4); }
+    .eco-chip.hot { border-color: rgba(0, 217, 190, .52); }
+    .eco-chip.hot b { color: #7ff0e4; }
+    .eco-chip.on { background: rgba(63, 114, 175, .92); border-color: var(--blue); }
+    .eco-chip.on b, .eco-chip.on i { color: #fff; }
+
+    .eco-top {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 4;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 16px 18px 0; flex-wrap: wrap;
+    }
+    .eco-tabs {
+      display: flex; gap: 3px; padding: 3px; border-radius: 11px;
+      background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1);
+    }
+    .eco-tabs button {
+      appearance: none; border: 0; cursor: pointer; font-family: inherit;
+      font-size: 12.5px; font-weight: 600; color: #93b4d6;
+      background: transparent; padding: 6px 13px; border-radius: 8px; transition: all .18s ease;
+    }
+    .eco-tabs button:hover { color: #dceafa; }
+    .eco-tabs button.on { background: var(--blue); color: #fff; }
+    .eco-legend { display: flex; gap: 13px; font-size: 11.5px; color: #7d9ec0; }
+    .eco-legend span { display: flex; align-items: center; gap: 6px; }
+    .eco-legend i { width: 8px; height: 8px; border-radius: 50%; font-style: normal; }
+    .d-core { background: #cfe0f2; }
+    .d-agent { background: #6ea8dc; }
+    .d-skill { background: #4b78ab; }
+    .d-hot { background: #00c2b2; }
+
+    /* 底部七步导航条 */
+    .eco-rail {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
+      display: flex; gap: 5px; padding: 0 18px 16px;
+    }
+    /* display:flex 会盖掉 hidden 属性自带的 display:none，得自己声明一条 */
+    .eco-rail[hidden] { display: none; }
+    .eco-rail button {
+      flex: 1 1 0; min-width: 0; appearance: none; cursor: pointer; font-family: inherit;
+      text-align: left; padding: 7px 9px 8px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .05);
+      color: #90b1d3; font-size: 11.5px; line-height: 1.3; transition: all .18s ease;
+    }
+    .eco-rail button b { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: .08em; color: #5d80a6; margin-bottom: 2px; }
+    .eco-rail button:hover { background: rgba(255, 255, 255, .1); color: #dceafa; }
+    .eco-rail button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .eco-rail button.on b { color: rgba(255, 255, 255, .72); }
+
+    /* ---- 右：说明面板 ---- */
+    .eco-panel {
+      background: var(--white); border: 1px solid var(--line); border-radius: 20px;
+      box-shadow: var(--shadow); padding: 26px 26px 24px; overflow-y: auto;
+    }
+    .ep-kind {
+      font-size: 11px; font-weight: 700; letter-spacing: .1em;
+      color: var(--blue); display: flex; align-items: center; gap: 8px;
+    }
+    .ep-kind::before { content: ""; width: 14px; height: 2px; background: var(--blue); border-radius: 2px; }
+    .ep-h { font-size: 20px; line-height: 1.32; letter-spacing: -.01em; margin: 10px 0 0; }
+    .ep-sub { font-size: 12.5px; color: var(--ink-3); margin-top: 5px; }
+    .ep-desc { font-size: 13.5px; line-height: 1.85; color: var(--ink-2); margin-top: 13px; }
+    .ep-shot {
+      position: relative; margin: 16px 0 0; border: 1px solid var(--line);
+      border-radius: 12px; overflow: hidden; background: var(--line-2); cursor: zoom-in;
+    }
+    .ep-shot img { display: block; width: 100%; height: auto; }
+    .ep-shot::after {
+      content: "点击放大"; position: absolute; right: 8px; bottom: 8px;
+      background: rgba(11, 18, 32, .74); color: #dbe6f4; font-size: 11px;
+      padding: 3px 8px; border-radius: 6px; transition: background .18s ease;
+    }
+    .ep-shot:hover::after { background: rgba(63, 114, 175, .92); }
+    .ep-list { margin-top: 14px; display: grid; gap: 9px; }
+    .ep-list > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; font-size: 12.5px; line-height: 1.65; }
+    .ep-list b { color: var(--blue-ink); font-weight: 600; white-space: nowrap; }
+    .ep-list span { color: var(--ink-2); }
+    .ep-go {
+      margin-top: 18px; appearance: none; cursor: pointer; font-family: inherit;
+      border: 1px solid var(--blue); background: var(--blue-soft); color: var(--blue-ink);
+      font-size: 12.5px; font-weight: 600; padding: 8px 14px; border-radius: 10px; transition: all .18s ease;
+    }
+    .ep-go:hover { background: var(--blue); color: #fff; }
+    .ep-view[hidden], .ep-item[hidden], .ep-step[hidden] { display: none; }
+    .eco-cards { margin-top: 26px; }
+
+    /* ---- 实拍截图放大 ---- */
+    .lb {
+      position: fixed; inset: 0; z-index: 200; display: none;
+      align-items: center; justify-content: center; padding: 32px;
+      background: rgba(8, 14, 26, .9); cursor: zoom-out;
+    }
+    .lb.show { display: flex; }
+    .lb img { max-width: 96vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 24px 80px rgba(0, 0, 0, .55); }
+
+    @media (max-width: 1080px) {
+      .eco { grid-template-columns: minmax(0, 1fr); height: auto; }
+      .pane-eco { height: 520px; }
+    }
+    @media (max-width: 820px) {
+      .pane-eco { height: 500px; }
+      .eco-rail { flex-wrap: wrap; padding: 0 12px 12px; }
+      .eco-rail button { flex: 1 1 30%; }
+      .eco-legend { display: none; }
+      .eco-cards { margin-top: 18px; }
+      .eco-panel { padding: 20px 18px 18px; }
+    }
+    @media (max-width: 560px) {
+      .eco-rail button { flex: 1 1 46%; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topnav">
+  <div class="logo">
+    <img src="img/dumate-icon.png" alt="DuMate" />
+    <div>
+      <b>DuMate 智能键盘</b>
+      <span>启明云端 × 百度 DuMate × 绿联</span>
+    </div>
+  </div>
+  <nav>
+    <a href="#plan">产品方案</a>
+    <a href="#form">产品形态</a>
+    <a href="#edge">优势点</a>
+    <a href="#biz">商务合作</a>
+    <a href="#eco">能力生态</a>
+  </nav>
+  <a class="cta" href="#demo">进入互动演示</a>
+</header>
+
+<!-- ============================================================
+     产品方案
+     ============================================================ -->
+<section class="hero" id="plan">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="kicker"><i></i>DuMate 的物理入口</span>
+        <h1>让想法直接<em>进入工作流</em>。</h1>
+        <p class="sub">
+          按住实体键说出需求，DuMate 完成转写与整理，插入当前输入框。圆屏看状态，旋钮做确认。
+          这不是又一块 vibe coding 小键盘，而是让人从手头的工作里一步跨进 DuMate 的那颗按钮。
+        </p>
+
+        <div class="stats">
+          <div class="stat"><b>1.5″</b><span>360×360 触摸圆屏</span></div>
+          <div class="stat"><b>6 键</b><span>机械轴 · 热插拔</span></div>
+          <div class="stat"><b>ESP32-S3</b><span>双核 LX7 @240MHz</span></div>
+          <div class="stat"><b>BLE 5.0</b><span>即连即用</span></div>
+        </div>
+      </div>
+
+      <figure class="hero-visual">
+        <img src="img/keyboard-3d.png" alt="DuMate 智能键盘俯视渲染：机身正中是 1.5 寸圆屏与金属旋钮，左右各三颗蓝色机械键（1 / 2 / Record、Reject / ○ / 回车发送）" />
+      </figure>
+    </div>
+
+    <div class="grid g4">
+      <div class="card feature">
+        <h3><i>按</i>物理按键</h3>
+        <p>侧边键默认唤醒 DuMate，六颗机械键承载 Record / 回车发送 / Reject / Backspace 与两颗自定义键。</p>
+      </div>
+      <div class="card feature">
+        <h3><i>声</i>按住说话</h3>
+        <p>按住 Record 说话，千帆实时 ASR 转写。不用切应用、不用打字描述当前上下文。</p>
+      </div>
+      <div class="card feature">
+        <h3><i>屏</i>状态圆屏</h3>
+        <p>空闲、听写中、执行中、等确认、完成、失败，六态可视。空闲时贴 DuMate 图标。</p>
+      </div>
+      <div class="card feature">
+        <h3><i>钮</i>旋转确认</h3>
+        <p>转一下在候选里上下选，按下去确认。适合候选项、任务列表与审批。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     产品形态
+     ============================================================ -->
+<section id="form">
+  <div class="wrap">
+    <span class="eyebrow">产品形态</span>
+    <h2 class="title">旋钮屏模组 + 6 颗热插拔机械键</h2>
+    <p class="lede">
+      基座是启明即将量产的旋钮屏模组，叠加六颗可热插拔机械键，做成 DuMate / Comate 的专属键盘。
+      平台复用意味着物料、代码与测试体系都能沿用，交付节奏可控。
+    </p>
+
+    <div class="spec-list">
+      <span>ESP32-S3 双核 LX7 @240MHz</span>
+      <span>1.5″ 360×360 触摸圆屏</span>
+      <span>6× 热插拔机械键 · 矩阵扫描</span>
+      <span>线性力反馈马达 · 软件定义</span>
+      <span>光学追踪旋钮</span>
+      <span>BLE 5.0 / Wi-Fi / USB</span>
+      <span>USB Hub 麦克风接入</span>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr><th>位置</th><th>元件</th><th>出厂语义</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>正中</td><td>1.5″ 圆屏 + 旋钮</td><td><b>状态屏 + 旋钮</b></td><td>屏显 DuMate 图标与任务状态；旋钮上下选、按下确认</td></tr>
+          <tr><td>左列上</td><td>方键 <code>1</code></td><td><b>新建会话</b></td><td>注入 Ctrl+N</td></tr>
+          <tr><td>左列中</td><td>方键 <code>2</code></td><td><b>技能面板</b></td><td>注入 /，旋钮接管选择</td></tr>
+          <tr><td>左列下</td><td>宽键（麦克风图标）</td><td><b>Record</b></td><td>按住说话</td></tr>
+          <tr><td>右列上</td><td>方键 <code>×</code></td><td><b>Reject</b></td><td>丢弃当前结果</td></tr>
+          <tr><td>右列中</td><td>方键 <code>○</code></td><td><b>Backspace</b></td><td>回退一段</td></tr>
+          <tr><td>右列下</td><td>宽键 <code>回车发送</code></td><td><b>Enter</b></td><td>发送消息 / 采纳结果</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid g4">
+      <div class="card"><span class="pill">快</span><h3 style="font-size:15px;margin:10px 0 6px">平台复用</h3><p style="font-size:13px;color:var(--ink-2)">沿用成熟旋钮屏硬件与软件架构，物料、代码、测试体系可复用。</p></div>
+      <div class="card"><span class="pill">新</span><h3 style="font-size:15px;margin:10px 0 6px">自然交互</h3><p style="font-size:13px;color:var(--ink-2)">圆屏可视化、功能界面可自定义、机械键按个人喜好热插拔。</p></div>
+      <div class="card"><span class="pill">AI</span><h3 style="font-size:15px;margin:10px 0 6px">原生体验</h3><p style="font-size:13px;color:var(--ink-2)">结合百度 AI 工具的快捷操作，「AI 本来就应该是这样」。</p></div>
+      <div class="card"><span class="pill">稳</span><h3 style="font-size:15px;margin:10px 0 6px">品质稳定</h3><p style="font-size:13px;color:var(--ink-2)">启明供应链与测试体系，备货优先、交付稳定。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     优势点
+     ============================================================ -->
+<section id="edge">
+  <div class="wrap">
+    <span class="eyebrow">优势点</span>
+    <h2 class="title">硬件不是壁垒，软件打通才是</h2>
+    <p class="lede">
+      按键、麦克风、蓝牙都有现成供应链。旋钮、确认键、状态屏这类物理反馈，软件不好完全替代；
+      而只做 coding 外设用户面偏窄，接上 DuMate 才能覆盖调研、文档、PPT、表格这些办公场景。
+    </p>
+
+    <div class="grid g3">
+      <div class="card feature">
+        <h3><i>01</i>出厂即拿即用</h3>
+        <p>连上 BLE、装好 DuMate 就能用，不用先配六个键。四键语义对齐已经跑通的语音工作流，宣传口径是「基于既有映射方案演进」，不是从零发明一套键位。</p>
+      </div>
+      <div class="card feature">
+        <h3><i>02</i>是超集，不是复刻</h3>
+        <p>对齐四键语义之外，硬件侧多了圆屏、旋钮和两颗自定义键。进阶用户在 Dukey 里改键，默认档位足够演示和首单。</p>
+      </div>
+      <div class="card feature">
+        <h3><i>03</i>场景外延更宽</h3>
+        <p>同一个按键链路能覆盖调研、文档、PPT、表格、会议纪要这些办公动作，接的是所有要用电脑办公的人，而不是某一个工种的专用外设。</p>
+      </div>
+      <div class="card feature">
+        <h3><i>04</i>硬件获客，软件留存</h3>
+        <p>键盘是入口不是收入主体。真正赚钱的是订阅、ASR 消耗与行业词典，硬件负责把人带进来。</p>
+      </div>
+      <div class="card feature">
+        <h3><i>05</i>供应链与交付可控</h3>
+        <p>沿用启明成熟模组，BOM 变动小，备货优先。首版不需要动结构、不需要换主控。</p>
+      </div>
+      <div class="card feature">
+        <h3><i>06</i>白牌打不进来</h3>
+        <p>白牌 70–100 元可以贴牌，但云侧 ASR、热词、订阅能力在 DuMate 这边，护城河留在云上。</p>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card feature ev">
+        <h3><i>07</i>企业级联名，曝光有榜单兜底</h3>
+        <p>联名换来的不只是机身上一个 logo。百度侧能给到多渠道的媒体曝光位，而曝光值不值钱，要看产品自己在榜上的位置：增速第一说明还在往上走，月活第二说明已经有人真的在用。这两件事决定曝光不是空投。</p>
+        <div class="nums">
+          <div><b>+1063.79%</b><span>07 月 MAU 环比增速 · 桌面端 PC 第一</span></div>
+          <div><b>674.30 万</b><span>07 月 MAU · 桌面端 PC 第二</span></div>
+        </div>
+      </div>
+      <div class="card feature ev">
+        <h3><i>08</i>转写要落到结构，Prompt 得一起调</h3>
+        <p>办公场景里说话比打字快，这是语音输入的价值；但说出来的是口语：重复、自我更正、拖着「那个」「就是说」。通用 ASR 交出逐字稿，字一个不少，读起来却要自己理逻辑。要让它能直接用，得靠 Prompt 把口语重组成有逻辑的结构，而 Prompt 要贴着客户自己的语料调，这块双方一起做。</p>
+        <dl class="layers">
+          <dt>ASR</dt><dd>出稿，中文口语场景够用</dd>
+          <dt>热词表</dt><dd>行业专名、人名不被转错</dd>
+          <dt>Prompt</dt><dd class="hot">把口语重组成有逻辑的结构</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="asr">
+      <div class="col">
+        <h4>改写前 · <b>ASR 逐字稿</b></h4>
+        <p><em>呃那个</em>，我<em>就是说</em>一下进度啊，我们 V2 <em>大概</em>上周五吧，主体功能<em>算是</em>开发完了，<em>然后</em>内测也跑了一轮，主流程是通的。<em>然后呢</em>现在还有三个阻塞问题，<em>嗯</em>，其中有一个卡在上线验收那块，<em>那个</em>挺麻烦的。修复排的是这周五之前，<em>然后</em>下周一开始回归。<em>所以就是</em>，我建议上线往后挪一周，风险点我单独同步给你。</p>
+        <p class="note">同一段录音。通用 ASR 交出来的就是左边这一串，灰底是口水词和口头修正，字一个不少，但读一遍还得自己理逻辑。</p>
+      </div>
+      <div class="mid"><span>→</span></div>
+      <div class="col">
+        <h4>改写后 · <b>结构化汇报</b></h4>
+        <div class="doc">
+          <p>V2 主体功能上周五开发完，内测跑过一轮，主流程是通的。</p>
+          <p>现在还剩三个阻塞问题，其中一个卡在上线验收，比较麻烦。修复排到这周五之前，下周一进回归。</p>
+          <p>建议上线时间往后挪一周，风险点我单独同步给你。</p>
+        </div>
+      </div>
+    </div>
+
+    <figure class="shot">
+      <img src="img/dukey-app.png" alt="Dukey 桌面端工作台：左栏是设备与导航，中间是键盘配置预览，右栏是当前选中部件的绑定详情" />
+      <figcaption>Dukey 桌面端：中间点哪颗部件，右边就显示它的绑定、触发方式和云侧权限。顶部四档 DuMate / Claude / Cursor / Codex 切的是同一块硬件的键位映射，出厂那一档是 DuMate。</figcaption>
+    </figure>
+
+    <figure class="shot narrow">
+      <img src="img/aicpb-ranking.png" alt="AI 产品榜 · AI 办公智能体增速榜第 1 期（桌面端 PC，2026 年 7 月，来源 AICPB）：百度搭子排名第 1，MAU 674.30 万，环比 1063.79%；WorkBuddy 第 2，MAU 1115.23 万，环比 304.40%" />
+      <figcaption>AI 产品榜 · AI 办公智能体增速榜（第 1 期，桌面端 PC 含 Windows / macOS，数据来源 AICPB，2026 年 7 月）。榜按 07 月 MAU 环比增速排，百度搭子 1063.79% 第一；月活 674.30 万仅次于 WorkBuddy 的 1115.23 万，排第二。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================
+     商务合作方式
+     ============================================================ -->
+<section id="biz">
+  <div class="wrap">
+    <span class="eyebrow">商务合作方式</span>
+    <h2 class="title">一次性硬件单，转成持续收入</h2>
+    <p class="lede">转化就这一条链路。激活环节要把邀请码、权益核销、退款换机、防刷、语音数据处理同意这几件事卡住，否则转化数字没法看。</p>
+
+    <div class="chain">
+      <span class="node">买键盘</span><span class="arrow">→</span>
+      <span class="node">按侧边键</span><span class="arrow">→</span>
+      <span class="node">打开 DuMate</span><span class="arrow">→</span>
+      <span class="node hot">邀请码激活</span><span class="arrow">→</span>
+      <span class="node">送积分 / ASR 额度</span><span class="arrow">→</span>
+      <span class="node">额度用完转订阅</span><span class="arrow">→</span>
+      <span class="node">词典 · Skill · 企业席位增购</span>
+    </div>
+
+    <div class="grid g4">
+      <div class="card feature"><h3><i>1</i>硬件</h3><p>键盘、圆屏、旋钮、麦克风。入口产品，走量与品牌曝光。</p></div>
+      <div class="card feature"><h3><i>2</i>软件分成</h3><p>DuMate 个人版、专业版、企业席位，按订阅分成。</p></div>
+      <div class="card feature"><h3><i>3</i>能力消耗</h3><p>ASR 时长、行业词典、结构化调用，按量计费。</p></div>
+      <div class="card feature"><h3><i>4</i>项目制</h3><p>私有化、行业词表、品牌定制、批量管设备。</p></div>
+    </div>
+
+    <h3 style="font-size:18px;margin:44px 0 0">路线图</h3>
+    <div class="road">
+      <div class="step">
+        <span class="tag">MVP</span>
+        <h4>跑通入口</h4>
+        <ul>
+          <li>侧边按钮 + DuMate 唤醒</li>
+          <li>基础实时 ASR</li>
+          <li>邀请码激活闭环</li>
+          <li>出厂原生四键</li>
+        </ul>
+      </div>
+      <div class="step">
+        <span class="tag">V2</span>
+        <h4>开始计费</h4>
+        <ul>
+          <li>行业词典</li>
+          <li>结构化意图</li>
+          <li>屏幕状态联动</li>
+          <li>旋钮确认 · 按 ASR 时长计费</li>
+        </ul>
+      </div>
+      <div class="step">
+        <span class="tag">V3</span>
+        <h4>走向企业</h4>
+        <ul>
+          <li>CODE / WORK 模式切换</li>
+          <li>企业席位</li>
+          <li>行业词表</li>
+          <li>私有化部署</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     互动演示
+     ============================================================ -->
+<section id="demo">
+  <div class="wrap">
+    <div class="demo-head">
+      <div>
+        <span class="eyebrow">互动演示</span>
+        <h2 class="title">左边按下去，右边跟着动</h2>
+        <p class="lede">
+          左边是 DuMate 智能键盘，右边是 DuMate 的操作界面。
+          按键盘上的任意一颗键、拖动中间的旋钮，右侧会实时响应——包括新建会话、对话滚动与技能上下滚动选中。
+        </p>
+      </div>
+      <div class="demo-hint">
+        <div><kbd>拖拽</kbd> 旋转 · <kbd>滚轮</kbd> 缩放 · <kbd>点击</kbd> 按键 / 圆屏 / 侧边键</div>
+        <div><kbd>拖动旋钮</kbd> 翻技能与候选，或直接按左侧按键</div>
+      </div>
+    </div>
+
+    <div class="split">
+      <!-- ---------- 左：3D 键盘 ---------- -->
+      <div class="pane-kb">
+        <div id="stage"></div>
+        <div id="vignette"></div>
+        <div id="fallback">3D 初始化失败。</div>
+
+        <div class="kb-top">
+          <div class="kb-brand">
+            <img src="img/dumate-icon.png" alt="DuMate" />
+            <div>
+              <b>DuMate 智能键盘</b>
+              <span>启明旋钮屏 · 出厂预装</span>
+            </div>
+          </div>
+          <div class="kb-badge">DEMO v3</div>
+        </div>
+
+        <nav class="views" id="views">
+          <button data-view="iso" class="on">斜视</button>
+          <button data-view="front">正面</button>
+          <button data-view="side">侧面</button>
+          <button data-view="top">俯视</button>
+        </nav>
+
+        <div class="keypad" id="keyList">
+          <button class="key-btn" data-id="k1"><b>1 · 新建会话</b><span>Ctrl+N</span></button>
+          <button class="key-btn" data-id="k2"><b>2 · 技能面板</b><span>/</span></button>
+          <button class="key-btn" data-id="record"><b>Record</b><span>长按说话</span></button>
+          <button class="key-btn" data-id="reject"><b>Reject</b><span>丢弃结果</span></button>
+          <button class="key-btn" data-id="backspace"><b>Backspace</b><span>回退一段</span></button>
+          <button class="key-btn" data-id="accept"><b>回车发送</b><span>Enter · 发送 / 采纳</span></button>
+        </div>
+
+        <div class="kb-dock">
+          <div class="status">
+            <i class="dot" id="led"></i>
+            <span id="statusText">空闲 · 待机表盘</span>
+          </div>
+          <div class="flow" id="flow">
+            <span class="chip">侧边唤起</span>
+            <span class="chip">按住说话</span>
+            <span class="chip">ASR 转写</span>
+            <span class="chip">新建会话</span>
+            <span class="chip">技能面板</span>
+            <span class="chip">旋钮选 Skill</span>
+            <span class="chip">回车发送</span>
+          </div>
+          <div class="kb-line" id="transcript"><em>还没有内容。按 Record 试一次，或点「自动导览」。</em></div>
+          <div class="options" id="options" hidden></div>
+          <div class="kb-actions">
+            <button class="primary" id="playBtn">自动导览</button>
+            <button class="ghost" id="resetBtn">复位</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- 右：DuMate 界面复刻 ---------- -->
+      <div class="pane-app">
+        <div class="app-chrome">
+          <i></i><i></i><i></i>
+          <span class="addr">DuMate · 桌面端</span>
+          <span class="win-badge" id="winBadge">已连接</span>
+        </div>
+
+        <div class="app" id="dkApp">
+          <!-- 左栏 -->
+          <aside class="r-left">
+            <div class="nav-item hot"><span class="ic">▤</span>新任务</div>
+            <div class="nav-item"><span class="ic">⌕</span>搜索</div>
+            <div class="nav-item"><span class="ic">◇</span>技能</div>
+            <div class="nav-item"><span class="ic">⟳</span>连接应用</div>
+            <div class="nav-item"><span class="ic">◷</span>定时任务</div>
+
+            <div class="grp">定时任务</div>
+            <div class="hist" style="flex:none">
+              <div class="item">每日记忆总结</div>
+            </div>
+
+            <div class="grp">历史任务</div>
+            <div class="hist">
+              <div class="item on">智能水龙头AI视觉技术开发…<span class="spin"></span></div>
+              <div class="item">2022年以来新能源政策梳理…<span class="spin"></span></div>
+              <div class="item">销售话术表格制作<span class="spin"></span></div>
+              <div class="item">WorkBuddy销售话术表格制作</div>
+              <div class="item">城市智慧交通大脑PPT方案制作</div>
+              <div class="item">生成80份沪深交易日市场日报文档</div>
+              <div class="item">5.8以来版本更新内容汇总</div>
+              <div class="item">用户最佳实践案例总结整理</div>
+            </div>
+
+            <div class="promo">
+              <img src="img/dumate-icon.png" alt="" />
+              <div>
+                <b>邀搭子 用搭子</b>
+                <span>立领巨额积分</span>
+              </div>
+            </div>
+            <div class="me"><i>D</i>dudu0307</div>
+          </aside>
+
+          <!-- 中栏 -->
+          <div class="r-mid">
+            <div class="head">
+              <span class="ic">◧</span>
+              <span class="ttl" id="appTitle">智能水龙头AI视觉技术开发方案</span>
+              <span class="state run" id="appState">运行中</span>
+              <span class="ic">☰</span>
+            </div>
+
+            <div class="stream" id="appStream"></div>
+            <span class="knob-hint">旋钮 ↕ 翻对话</span>
+
+            <div class="composer-wrap">
+              <div class="composer" id="appComposer">
+                <div class="ph" id="appComposerText">输入消息…</div>
+                <div class="bottom">
+                  <span class="plus">＋</span>
+                  <span class="send" id="appSend">↑</span>
+                </div>
+              </div>
+              <div class="foot-note">内容由 AI 生成，请仔细核查</div>
+            </div>
+          </div>
+
+          <!-- 右栏 -->
+          <aside class="r-right">
+            <div class="sec">
+              <div class="h">进程 <span class="cnt" id="cntSteps">4</span></div>
+              <div id="appSteps"></div>
+            </div>
+            <div class="sec">
+              <div class="h">文件 <span class="cnt" id="cntFiles">2</span></div>
+              <div id="appFiles"></div>
+            </div>
+            <div class="sec">
+              <div class="h">调用 <span class="cnt" id="cntCalls">2</span></div>
+              <div id="appCalls"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+<!-- ============================================================
+     能力生态：DuMate 打通百度内部的 Agent 与 Skill
+     ============================================================ -->
+<section id="eco">
+  <div class="wrap">
+    <div class="demo-head">
+      <div>
+        <span class="eyebrow">能力生态</span>
+        <h2 class="title">一个入口，接住百度内部的 Agent 与 Skill</h2>
+        <p class="lede">
+          键盘只管把话送进来，派给谁由 DuMate 判断：要做应用就调秒哒，要改代码就调 Comate，
+          要查资料就走百度搜索，要转写就走千帆。Agent 的产出回到同一次会话里，接着说话就能往下改。
+        </p>
+      </div>
+      <div class="demo-hint">
+        <div><kbd>拖拽</kbd> 旋转 · <kbd>滚轮</kbd> 缩放 · <kbd>点击</kbd> 节点</div>
+        <div>切到「秒哒实战」看七步实拍链路</div>
+      </div>
+    </div>
+
+    <div class="eco">
+      <!-- ---------- 左：3D 星图 ---------- -->
+      <div class="pane-eco">
+        <div id="stage2"></div>
+        <div id="vignette2"></div>
+        <div class="eco-labels" id="ecoLabels"></div>
+        <div class="eco-top">
+          <div class="eco-tabs" id="ecoTabs">
+            <button class="on" data-mode="bus">能力总线</button>
+            <button data-mode="miaoda">秒哒实战</button>
+          </div>
+          <div class="eco-legend">
+            <span><i class="d-core"></i>DuMate</span>
+            <span><i class="d-agent"></i>Agent</span>
+            <span><i class="d-skill"></i>Skill</span>
+            <span><i class="d-hot"></i>秒哒</span>
+          </div>
+        </div>
+        <div class="eco-rail" id="ecoRail" hidden></div>
+        <div id="fallback2">3D 初始化失败。</div>
+      </div>
+
+      <!-- ---------- 右：说明面板（无 JS 时至少留下总览） ---------- -->
+      <aside class="eco-panel" id="ecoPanel">
+        <div class="ep-view" id="epBus">
+          <div class="ep-item" data-id="">
+            <div class="ep-kind">能力总线</div>
+            <h3 class="ep-h">DuMate 是入口，Agent 与 Skill 在背后</h3>
+            <p class="ep-desc">一次任务里，DuMate 判断该把活派给谁。百度官方工具及 MCP 已经接进来 75+，生态优质 MCP 还有 60+，下面挂的是其中用得最多的几个。用户装一个 DuMate，键盘就都接上了。</p>
+            <div class="ep-list">
+              <div><b>3 个 Agent</b><span>秒哒 · Comate · 办公 Agent</span></div>
+              <div><b>7 个 Skill</b><span>百度搜索 · 百度百科 · 文档解析 · 百度网盘 · 百度伐谋 · 百度地图 · 如流</span></div>
+            </div>
+            <p class="ep-desc">点任意一个节点看它能做什么；点秒哒，看它在一次真实任务里怎么交付一个应用。</p>
+          </div>
+        </div>
+        <div class="ep-view" id="epMiaoda" hidden></div>
+      </aside>
+    </div>
+
+    <!-- ---------- 三张收口卡 ---------- -->
+    <div class="grid g3 eco-cards">
+      <div class="card feature">
+        <h3><i>01</i>入口只有一个</h3>
+        <p>用户装一个 DuMate，键盘接上这一整套。不用为秒哒装一个客户端、为代码装一个、为搜索再装一个，也不用在几个窗口之间复制粘贴。</p>
+      </div>
+      <div class="card feature">
+        <h3><i>02</i>上下文留在同一个任务里</h3>
+        <p>Agent 的产出回到发起它的那次会话：应用、需求文档、代码、数据后台都在同一页，右侧的进程、文件、调用实时可见。说完一句接着往下改，不用重新交代背景。</p>
+      </div>
+      <div class="card feature">
+        <h3><i>03</i>能力来自百度内部</h3>
+        <p>秒哒管应用生成、Comate 管代码、百度搜索管资料、千帆管转写。这些能力百度内部已经在跑，客户不用为每个场景单独谈一家供应商。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="lb" id="lb"><img alt="" /></div>
+
+<script src="vendor/three.min.js"></script>
+<script>
+    (function () {
+      function __fatal(msg) {
+        var fb = document.getElementById("fallback");
+        if (fb) {
+          fb.innerHTML = msg + "<br><span style='opacity:.6;font-size:12px'>如果反复失败：请关闭之前打开的旧演示标签页（WebGL 上下文数量有限），或重启浏览器。</span>";
+          fb.classList.add("show");
+        }
+      }
+      if (typeof THREE === "undefined") {
+        __fatal("3D 库未加载。");
+        return;
+      }
+      /* WebGL 可用性预检：把「黑屏」变成一句能看懂的话 */
+      (function () {
+        try {
+          var c = document.createElement("canvas");
+          var ok = !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl") || c.getContext("experimental-webgl")));
+          if (!ok) throw new Error("no webgl");
+        } catch (e) {
+          __fatal("当前浏览器无法创建 WebGL 上下文。请检查：Chrome 设置 → 系统 → 「使用硬件加速」已开启；或关闭多余的 3D 标签页后重试。");
+          throw e;
+        }
+      })();
+
+      var main = function () {
+
+      /* ---------- state & copy ---------- */
+      var PHRASE = "帮我把今天的周报整理成三条待办，发到如流。";
+      /* 顺序有约束：导览在第 2190 行硬编码了 state.skill = 2，选中项必须是 IM Skill */
+      var SKILLS = ["百度搜索", "文档解析", "如流 · 发消息", "百度网盘", "百度百科", "百度地图"];
+      /* 右侧界面复刻共用同一份清单，避免两处各写一份对不上 */
+      window.DK_SKILLS = SKILLS;
+      var state = { mode: "idle", text: "", knob: 0, skill: 0 };
+
+      var flowEl = document.getElementById("flow");
+      var chips = flowEl.querySelectorAll(".chip");
+
+      function setFlow(indices) {
+        chips.forEach(function (el, i) { el.classList.toggle("on", indices.indexOf(i) !== -1); });
+      }
+      function setLed(kind, text) {
+        document.getElementById("led").className = "dot" + (kind ? " " + kind : "");
+        document.getElementById("statusText").textContent = text;
+      }
+      function setActiveKey(id) {
+        document.querySelectorAll(".key-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-id") === id);
+        });
+      }
+      function setTranscript(html) {
+        document.getElementById("transcript").innerHTML = html;
+      }
+      function renderChoices() {
+        var box = document.getElementById("options");
+        if (state.mode !== "skills") { box.hidden = true; box.innerHTML = ""; return; }
+        box.hidden = false;
+        box.innerHTML = SKILLS.map(function (c, i) {
+          return '<div class="opt ' + (i === state.skill ? "sel" : "") + '"><span>' + c + '</span><span>' + (i === state.skill ? "◀ 旋钮选中" : "") + '</span></div>';
+        }).join("");
+      }
+
+      /* ---------- screen (canvas texture) ---------- */
+      /* 待机图标是动图：6 帧精灵图，帧长取自源 GIF，一轮 1510ms。
+         不是 <img> GIF —— 那样每帧都要重传一次 512x512 纹理；精灵图只在换帧时重画。
+         格子 232px：圆屏实测约 140 CSS px，图标占 80%，dpr2 下正好 224 设备像素。
+         源 GIF 有 12 帧，但 f1 与 f0 逐字节相同、f2~f6 只差 54 个像素的压缩噪点，
+         合并成 6 帧后时间轴不变，画面看不出区别，体积少一半。 */
+      var BLINK_CELL = 232, BLINK_COLS = 4;
+      var BLINK_MS = [880, 1000, 1130, 1250, 1380, 1510];
+      var BLINK_LOOP = 1510;
+      var blinkSheet = new Image();
+      blinkSheet.src = "img/dumate-blink.png";
+      var blinkT0 = 0, idleFrame = -1;
+      function blinkFrame(now) {
+        if (!blinkT0) blinkT0 = now;
+        var p = (now - blinkT0) % BLINK_LOOP, i;
+        for (i = 0; i < BLINK_MS.length; i++) if (p < BLINK_MS[i]) return i;
+        return BLINK_MS.length - 1;
+      }
+
+      var screenCanvas = document.createElement("canvas");
+      screenCanvas.width = 512; screenCanvas.height = 512;
+      var sctx = screenCanvas.getContext("2d");
+      var screenTex = new THREE.CanvasTexture(screenCanvas);
+      screenTex.flipY = true;
+      if (THREE.SRGBColorSpace) screenTex.colorSpace = THREE.SRGBColorSpace;
+
+      var waveT = 0;
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+      function wrapText(ctx, text, x, y, max, size) {
+        ctx.font = "600 " + size + "px 'Noto Sans SC', sans-serif";
+        var chars = Array.from(text), line = "", lines = [], i, t;
+        for (i = 0; i < chars.length; i++) {
+          t = line + chars[i];
+          if (ctx.measureText(t).width > max && line) { lines.push(line); line = chars[i]; }
+          else line = t;
+        }
+        if (line) lines.push(line);
+        var start = y - ((lines.length - 1) * (size + 8)) / 2;
+        lines.slice(0, 4).forEach(function (l, idx) { ctx.fillText(l, x, start + idx * (size + 8)); });
+      }
+
+      function paintScreen() {
+        var ctx = sctx, W = 512, R = 256;
+        ctx.clearRect(0, 0, W, W);
+        ctx.save();
+        ctx.beginPath(); ctx.arc(R, R, R, 0, Math.PI * 2); ctx.clip();
+
+        var palettes = {
+          wake:     ["#3f72af", "#112d4e"],
+          listen:   ["#3a1524", "#1a0b12"],
+          draft:    ["#16324d", "#0d1b2a"],
+          done:     ["#0f3b34", "#08221e"],
+          newchat:  ["#2f5db3", "#112d4e"],
+          skills:   ["#173a52", "#0c1e2c"],
+          skilldone:["#0f3b34", "#08221e"]
+        };
+        if (state.mode === "idle") {
+          /* 待机 = 白底表盘；工作态保持深色底 */
+          var wg = ctx.createRadialGradient(R, R, 40, R, R, R);
+          wg.addColorStop(0, "#ffffff");
+          wg.addColorStop(1, "#edf1f7");
+          ctx.fillStyle = wg;
+        } else {
+          var bg = palettes[state.mode] || palettes.wake;
+          var g = ctx.createRadialGradient(R, R, 20, R, R, R);
+          g.addColorStop(0, bg[0]); g.addColorStop(1, bg[1]);
+          ctx.fillStyle = g;
+        }
+        ctx.fillRect(0, 0, W, W);
+
+        ctx.fillStyle = "rgba(249,247,247,0.92)";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+        if (state.mode === "idle") {
+          /* 搭子头像完整显示：整 logo 可见、四周留白。图是方的，所以 contain 就是按宽算。
+             帧号在这里定，tick() 靠 idleFrame 判断要不要重画 */
+          var fr = blinkFrame(performance.now());
+          idleFrame = fr;
+          if (blinkSheet.complete && blinkSheet.naturalWidth) {
+            var sz = W * 0.80;
+            ctx.drawImage(blinkSheet,
+              (fr % BLINK_COLS) * BLINK_CELL, Math.floor(fr / BLINK_COLS) * BLINK_CELL,
+              BLINK_CELL, BLINK_CELL,
+              R - sz / 2, R - sz / 2, sz, sz);
+          } else {
+            ctx.fillStyle = "#112d4e";
+            ctx.font = "700 42px 'DM Sans', sans-serif";
+            ctx.fillText("DuMate", R, R);
+          }
+        } else if (state.mode === "wake") {
+          ctx.font = "700 36px 'Noto Sans SC', sans-serif";
+          ctx.fillText("已唤醒", R, R - 18);
+          ctx.font = "500 22px 'Noto Sans SC', sans-serif";
+          ctx.fillStyle = "rgba(249,247,247,0.7)";
+          ctx.fillText("DuMate 会话", R, R + 28);
+        } else if (state.mode === "listen") {
+          ctx.font = "600 24px 'Noto Sans SC', sans-serif";
+          ctx.fillText("正在听…", R, 118);
+          var bars = 11, i, x, h;
+          for (i = 0; i < bars; i++) {
+            x = 110 + i * 28;
+            h = 18 + Math.abs(Math.sin(waveT * 4 + i * 0.55)) * (40 + (i % 3) * 18);
+            ctx.fillStyle = i === 5 ? "#f6416c" : "#ffc7c7";
+            roundRect(ctx, x, R + 20 - h / 2, 16, h, 8);
+            ctx.fill();
+          }
+        } else if (state.mode === "draft") {
+          wrapText(ctx, state.text || "转写完成", R, R - 14, 360, 28);
+          ctx.font = "500 20px 'Noto Sans SC', sans-serif";
+          ctx.fillStyle = "rgba(249,247,247,0.65)";
+          ctx.fillText("回车发送 · Reject 丢弃", R, 428);
+        } else if (state.mode === "done") {
+          ctx.font = "700 40px 'Noto Sans SC', sans-serif";
+          ctx.fillText("已发送", R, R - 16);
+          ctx.font = "500 20px 'Noto Sans SC', sans-serif";
+          ctx.fillStyle = "rgba(249,247,247,0.7)";
+          ctx.fillText("DuMate 开始执行", R, R + 28);
+        } else if (state.mode === "newchat") {
+          ctx.font = "600 30px 'Noto Sans SC', sans-serif";
+          ctx.fillStyle = "rgba(249,247,247,0.92)";
+          ctx.fillText("新建会话", R, 138);
+          ctx.fillStyle = "rgba(249,247,247,0.16)";
+          roundRect(ctx, R - 148, 218, 128, 62, 12); ctx.fill();
+          roundRect(ctx, R + 20, 218, 128, 62, 12); ctx.fill();
+          ctx.fillStyle = "rgba(249,247,247,0.8)";
+          ctx.font = "700 28px 'DM Sans', sans-serif";
+          ctx.fillText("+", R, 250);
+          ctx.fillStyle = "#f9f7f7";
+          ctx.font = "700 30px 'DM Sans', sans-serif";
+          ctx.fillText("Ctrl", R - 84, 252);
+          ctx.fillText("N", R + 84, 252);
+          ctx.font = "500 20px 'Noto Sans SC', sans-serif";
+          ctx.fillStyle = "rgba(249,247,247,0.65)";
+          ctx.fillText("DuMate 已置前 · 注入完成", R, 392);
+        } else if (state.mode === "skills") {
+          ctx.font = "600 26px 'Noto Sans SC', sans-serif";
+          ctx.fillStyle = "rgba(249,247,247,0.92)";
+          ctx.fillText("技能面板", R, 78);
+          ctx.font = "500 18px 'DM Sans', sans-serif";
+          ctx.fillStyle = "rgba(249,247,247,0.5)";
+          ctx.fillText("/", R, 110);
+          /* 六项放不进一屏：只画选中项附近的 4 行，列表随旋钮上下滑动 */
+          var VIEWN = 4, total = SKILLS.length;
+          var top = Math.max(0, Math.min(total - VIEWN, state.skill - 2));
+          for (var vi = 0; vi < VIEWN; vi++) {
+            var si = top + vi;
+            if (si >= total) break;
+            var vy = 176 + vi * 62;
+            var von = si === state.skill;
+            ctx.fillStyle = von ? "rgba(63,114,175,0.95)" : "rgba(249,247,247,0.10)";
+            roundRect(ctx, 78, vy - 26, 356, 50, 14); ctx.fill();
+            ctx.fillStyle = "#f9f7f7";
+            ctx.font = (von ? "700 " : "500 ") + "21px 'Noto Sans SC', sans-serif";
+            ctx.fillText(SKILLS[si], R, vy);
+          }
+          ctx.font = "500 18px 'Noto Sans SC', sans-serif";
+          ctx.fillStyle = "rgba(249,247,247,0.55)";
+          ctx.fillText("旋钮选择 · 回车确认", R, 462);
+        } else if (state.mode === "skilldone") {
+          ctx.font = "700 34px 'Noto Sans SC', sans-serif";
+          ctx.fillStyle = "rgba(249,247,247,0.92)";
+          ctx.fillText("已选择", R, 172);
+          wrapText(ctx, SKILLS[state.skill], R, 268, 340, 30);
+          ctx.font = "500 19px 'Noto Sans SC', sans-serif";
+          ctx.fillStyle = "rgba(249,247,247,0.6)";
+          ctx.fillText("旋钮翻阅上下文 · 规划中", R, 424);
+        }
+
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(R, R, R - 6, 0, Math.PI * 2);
+        ctx.strokeStyle = state.mode === "idle" ? "rgba(17,45,78,0.10)" : "rgba(249,247,247,0.18)";
+        ctx.lineWidth = 10; ctx.stroke();
+        screenTex.needsUpdate = true;
+        /* 收口：键盘状态一变，右侧 DuMate 界面跟着走。
+           v2 的每个动作（按键 / 旋钮 / 导览 / 复位）都会经过这里，所以只需挂一处。 */
+        if (window.DK_APP) window.DK_APP.sync(state);
+      }
+      blinkSheet.onload = paintScreen;
+      blinkSheet.onerror = paintScreen;
+
+      /* ---------- geometry ---------- */
+      function roundedShape(w, d, r) {
+        r = Math.min(r, w / 2 - 0.001, d / 2 - 0.001);
+        var s = new THREE.Shape();
+        var x = -w / 2, y = -d / 2;
+        s.moveTo(x + r, y);
+        s.lineTo(x + w - r, y);
+        s.quadraticCurveTo(x + w, y, x + w, y + r);
+        s.lineTo(x + w, y + d - r);
+        s.quadraticCurveTo(x + w, y + d, x + w - r, y + d);
+        s.lineTo(x + r, y + d);
+        s.quadraticCurveTo(x, y + d, x, y + d - r);
+        s.lineTo(x, y + r);
+        s.quadraticCurveTo(x, y, x + r, y);
+        return s;
+      }
+      /* Rounded box sitting on y=0, top at y=h. */
+      function makeRoundedBox(w, h, d, r) {
+        var geo = new THREE.ExtrudeGeometry(roundedShape(w, d, r), {
+          depth: h, bevelEnabled: false, curveSegments: 16
+        });
+        geo.rotateX(-Math.PI / 2);
+        geo.computeVertexNormals();
+        return geo;
+      }
+      /* Wedge body: side profile is a trapezoid (back high / front low), extruded along X.
+         After rotateY(-90°), extrusion [0,w] lands on X ∈ [-w,0] → translate +w/2 to center. */
+      function makeWedgeBody(w, d, hBack, hFront) {
+        var z0 = -d / 2, z1 = d / 2;
+        var s = new THREE.Shape();
+        s.moveTo(z0, 0);
+        s.lineTo(z1, 0);
+        s.lineTo(z1, hFront);
+        s.lineTo(z0, hBack);
+        s.closePath();
+        var geo = new THREE.ExtrudeGeometry(s, {
+          depth: w,
+          bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05,
+          bevelSegments: 3
+        });
+        geo.rotateY(-Math.PI / 2);
+        geo.translate(w / 2, 0, 0);
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      /* ---------- scene ---------- */
+      var scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b1220);
+      scene.fog = new THREE.Fog(0x0b1220, 9, 20);
+
+      var stage = document.getElementById("stage");
+      /* v3：舞台不再等于窗口，尺寸跟随容器（分屏左栏） */
+      function stageSize() {
+        var r = stage.getBoundingClientRect();
+        return { w: Math.max(1, Math.round(r.width)), h: Math.max(1, Math.round(r.height)) };
+      }
+      var __s0 = stageSize();
+      var renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(__s0.w, __s0.h);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      if (THREE.ACESFilmicToneMapping) renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      if (THREE.SRGBColorSpace && renderer.outputColorSpace !== undefined) {
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+      }
+      stage.appendChild(renderer.domElement);
+
+      /* ---------- camera + tween ---------- */
+      var camera = new THREE.PerspectiveCamera(32, __s0.w / __s0.h, 0.1, 40);
+      var target = new THREE.Vector3(0, 0.55, 0);
+      var orbit = { theta: 1.5, phi: 0.65, radius: 9.5 };
+      /* 左栏是竖长条，按原距离相机会把机身横向裁掉。
+         按「可见半宽 ≥ FIT_HALF_W」把相机整体往后推；近景特写保留（钳到 2.4 倍）。 */
+      var FIT_HALF_W = 2.3;
+      function applyCam() {
+        var halfW = Math.tan(camera.fov * Math.PI / 360) * Math.max(0.3, camera.aspect);
+        var fit = Math.max(1, Math.min(2.4, FIT_HALF_W / (halfW * orbit.radius)));
+        camera.position.setFromSphericalCoords(orbit.radius * fit, orbit.phi, orbit.theta);
+        camera.position.add(target);
+        camera.lookAt(target);
+      }
+      applyCam();
+
+      var camTween = null;
+      function tweenCamera(to, dur) {
+        camTween = {
+          t0: performance.now(), dur: dur || 800,
+          from: { theta: orbit.theta, phi: orbit.phi, radius: orbit.radius, t: target.clone() },
+          to: {
+            theta: to.theta, phi: to.phi, radius: to.radius,
+            t: new THREE.Vector3(to.target[0], to.target[1], to.target[2])
+          }
+        };
+      }
+      function clearViewActive() {
+        document.querySelectorAll(".views button").forEach(function (b) { b.classList.remove("on"); });
+      }
+
+      var VIEWS = {
+        iso:   { theta: 0.95, phi: 0.95, radius: 5.4, target: [0, 0.55, 0] },
+        front: { theta: 0.0,  phi: 1.22, radius: 5.0, target: [0, 0.62, 0] },
+        side:  { theta: Math.PI / 2, phi: 1.05, radius: 5.2, target: [0, 0.55, 0] },
+        top:   { theta: 0.0,  phi: 0.14, radius: 5.8, target: [0, 0.5, 0] }
+      };
+      document.querySelectorAll(".views button").forEach(function (b) {
+        b.onclick = function () {
+          clearViewActive();
+          b.classList.add("on");
+          tweenCamera(VIEWS[b.dataset.view], 850);
+        };
+      });
+
+      /* ---------- lights & ground ---------- */
+      scene.add(new THREE.HemisphereLight(0xdbe2ef, 0x0e1624, 0.85));
+      var keyL = new THREE.DirectionalLight(0xffffff, 1.35);
+      keyL.position.set(4, 7, 3);
+      keyL.castShadow = true;
+      keyL.shadow.mapSize.set(1024, 1024);
+      scene.add(keyL);
+      var fill = new THREE.DirectionalLight(0x8eb0d6, 0.55);
+      fill.position.set(-5, 2, -2);
+      scene.add(fill);
+      var rim = new THREE.DirectionalLight(0xdbe6ff, 0.35);
+      rim.position.set(0, 3, -6);
+      scene.add(rim);
+
+      var ground = new THREE.Mesh(
+        new THREE.CircleGeometry(7, 64),
+        new THREE.MeshStandardMaterial({ color: 0x0e1624, roughness: 0.95, metalness: 0.05 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      /* ---------- materials ---------- */
+      /* DuMate 蓝白：机身浅灰、键帽品牌蓝、键帽字反白（原 CAD 灰 + 橙改为对外演示配色） */
+      var DU_BLUE = 0x3f72af, DU_BODY = 0xd8dde5, DU_INK = 0xf9f7f7;
+      var bodyMat = new THREE.MeshPhysicalMaterial({
+        color: DU_BODY, roughness: 0.42, metalness: 0.18, clearcoat: 0.35, clearcoatRoughness: 0.4
+      });
+      var keyMat = new THREE.MeshPhysicalMaterial({
+        color: DU_BLUE, roughness: 0.38, metalness: 0.08, clearcoat: 0.55, clearcoatRoughness: 0.25
+      });
+      var darkMat = new THREE.MeshPhysicalMaterial({
+        color: 0x2c2e33, roughness: 0.35, metalness: 0.4, clearcoat: 0.2
+      });
+      var socketMat = new THREE.MeshStandardMaterial({ color: 0x23262b, roughness: 0.6, metalness: 0.3 });
+      var stemMat = new THREE.MeshStandardMaterial({ color: 0xc9cdd3, roughness: 0.5, metalness: 0.3 });
+
+      /* ---------- device: wedge body + sloped deck ---------- */
+      var device = new THREE.Group();
+      scene.add(device);
+
+      var BODY_W = 3.55, BODY_D = 2.15, H_BACK = 1.15, H_FRONT = 0.72;
+      var slope = Math.atan2(H_BACK - H_FRONT, BODY_D);
+      var body = new THREE.Mesh(makeWedgeBody(BODY_W, BODY_D, H_BACK, H_FRONT), bodyMat);
+      body.position.y = 0.05; /* bevel inflation below y=0 */
+      body.castShadow = true;
+      body.receiveShadow = true;
+      device.add(body);
+
+      var deck = new THREE.Group();
+      deck.position.set(0, body.position.y + (H_BACK + H_FRONT) / 2, 0);
+      deck.rotation.x = slope;
+      device.add(deck);
+
+      /* ---------- key legends ---------- */
+      /* 画布宽高比 = 键面宽高比，避免把字拉扁；字色随键帽反白 */
+      function makeLegend(text, aspect) {
+        var H = 256, W = Math.max(160, Math.round(H * (aspect || 1)));
+        var c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        var x = c.getContext("2d");
+        x.clearRect(0, 0, W, H);
+        x.fillStyle = "#f9f7f7";
+        x.textAlign = "center"; x.textBaseline = "middle";
+        x.save();
+        x.translate(W / 2 - 128, 0);   /* 以 256 宽为基准作图，再整体居中到实际画布 */
+        if (text === "mic") {
+          x.beginPath(); x.ellipse(128, 118, 22, 32, 0, 0, Math.PI * 2); x.fill();
+          x.fillRect(122, 150, 12, 18);
+          x.fillRect(106, 166, 44, 8);
+        } else if (text === "enter") {
+          /* 回车 / 返回键图标：竖笔自上而下，右下折向左，箭头朝左（键盘 Enter 刻字同形） */
+          x.strokeStyle = "#f9f7f7";
+          x.lineWidth = 24; x.lineCap = "round"; x.lineJoin = "round";
+          x.beginPath();
+          x.moveTo(168, 82); x.lineTo(168, 160); x.lineTo(108, 160);
+          x.stroke();
+          x.beginPath();
+          x.moveTo(108, 134); x.lineTo(108, 186); x.lineTo(76, 160);
+          x.closePath(); x.fill();
+        } else {
+          x.font = "700 120px 'DM Sans', 'Noto Sans SC', sans-serif";
+          var fit = W * 0.80, tw = x.measureText(text).width;
+          /* 「1」「×」这类单字符本来就装得下，字号不变；多字中文自动缩到键面 80% 内 */
+          var size = tw > fit ? Math.round(120 * fit / tw) : 120;
+          x.font = "700 " + size + "px 'DM Sans', 'Noto Sans SC', sans-serif";
+          x.fillText(text, 128, 136);
+        }
+        x.restore();
+        var tex = new THREE.CanvasTexture(c);
+        if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+        return new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+      }
+
+      /* ---------- keys ---------- */
+      var pickables = [];
+      var keyMeshes = {};
+      var restY = {};
+      function addKey(cfg) {
+        var capH = 0.18;
+        var g = new THREE.Group();
+        g.position.set(cfg.x, 0.02, cfg.z);
+
+        var socket = new THREE.Mesh(
+          new THREE.BoxGeometry(cfg.w * 0.86, 0.05, cfg.d * 0.86), socketMat
+        );
+        socket.position.y = 0.025;
+        g.add(socket);
+
+        var stem = new THREE.Mesh(new THREE.BoxGeometry(cfg.w * 0.52, 0.12, cfg.d * 0.52), stemMat);
+        stem.position.y = 0.10;
+        g.add(stem);
+
+        var cap = new THREE.Mesh(makeRoundedBox(cfg.w, capH, cfg.d, cfg.wide ? 0.07 : 0.06), keyMat.clone());
+        cap.position.y = 0.16;
+        cap.castShadow = true;
+        cap.userData.id = cfg.id;
+        g.add(cap);
+
+        var capW = cfg.w * 0.78, capD = cfg.d * 0.72;
+        var face = new THREE.Mesh(new THREE.PlaneGeometry(capW, capD),
+          makeLegend(cfg.legend, capW / capD));
+        face.rotation.x = -Math.PI / 2;
+        face.position.y = 0.16 + capH + 0.004;
+        face.userData.id = cfg.id;
+        g.add(face);
+
+        deck.add(g);
+        pickables.push(cap, face);
+        keyMeshes[cfg.id] = g;
+        restY[cfg.id] = g.position.y;
+      }
+
+      /* CAD top-down: back = 1 / ×，front = mic / 回车发送（宽键靠近用户） */
+      addKey({ id: "k1", w: 0.46, d: 0.46, x: -1.12, z: -0.62, legend: "1" });
+      addKey({ id: "k2", w: 0.52, d: 0.46, x: -1.12, z: -0.08, legend: "2" });
+      addKey({ id: "record", w: 0.78, d: 0.46, x: -1.12, z: 0.50, legend: "mic", wide: true });
+      addKey({ id: "reject", w: 0.46, d: 0.46, x: 1.12, z: -0.62, legend: "×" });
+      addKey({ id: "backspace", w: 0.52, d: 0.46, x: 1.12, z: -0.08, legend: "○" });
+      addKey({ id: "accept", w: 0.78, d: 0.46, x: 1.12, z: 0.50, legend: "enter", wide: true });
+
+      function pressVisual(id, down) {
+        var m = keyMeshes[id];
+        if (!m) return;
+        m.position.y = restY[id] + (down ? -0.05 : 0);
+      }
+
+      /* ---------- knob: static screen + rotating grip ---------- */
+      var knob = new THREE.Group();
+      knob.position.set(0, 0.02, -0.04);
+      deck.add(knob);
+
+      var grip = new THREE.Group();
+      knob.add(grip);
+
+      var ring = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 0.14, 64), darkMat);
+      ring.position.y = 0.08;
+      ring.castShadow = true;
+      grip.add(ring);
+
+      var lip = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.04, 10, 48), darkMat);
+      lip.rotation.x = Math.PI / 2;
+      lip.position.y = 0.15;
+      grip.add(lip);
+
+      /* knurl ticks + notch so rotation is visible */
+      var tickMat = new THREE.MeshStandardMaterial({ color: 0x3a3e45, roughness: 0.4, metalness: 0.5 });
+      var i, a;
+      for (i = 0; i < 24; i++) {
+        a = (i / 24) * Math.PI * 2;
+        /* 命名注意：绝不能叫 tick —— 会覆盖下方 function tick() 渲染循环（var 提升） */
+        var tickMesh = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.1, 0.05), tickMat);
+        tickMesh.position.set(Math.cos(a) * 0.655, 0.08, Math.sin(a) * 0.655);
+        tickMesh.rotation.y = -a;
+        grip.add(tickMesh);
+      }
+      var notch = new THREE.Mesh(
+        new THREE.BoxGeometry(0.07, 0.03, 0.14),
+        new THREE.MeshStandardMaterial({ color: DU_BLUE, roughness: 0.35 })
+      );
+      notch.position.set(0, 0.157, 0.56);
+      grip.add(notch);
+
+      [ring, lip, notch].forEach(function (m) { m.userData.id = "knob"; pickables.push(m); });
+
+      screenTex.anisotropy = 8;
+      var screenMat = new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false });
+      var screen = new THREE.Mesh(new THREE.CircleGeometry(0.52, 64), screenMat);
+      screen.rotation.x = -Math.PI / 2;
+      screen.position.y = 0.152;
+      screen.renderOrder = 2;
+      screen.userData.id = "screen";
+      knob.add(screen);
+      pickables.push(screen);
+
+      /* ---------- side wake button ---------- */
+      var wakeMat = new THREE.MeshPhysicalMaterial({ color: 0x3f72af, roughness: 0.3, metalness: 0.2 });
+      var wakeGeo = THREE.CapsuleGeometry
+        ? new THREE.CapsuleGeometry(0.07, 0.38, 6, 12)
+        : new THREE.CylinderGeometry(0.07, 0.07, 0.52, 12);
+      var wake = new THREE.Mesh(wakeGeo, wakeMat);
+      wake.rotation.z = Math.PI / 2;
+      wake.position.set(-BODY_W / 2 - 0.03, (H_BACK + H_FRONT) * 0.38, 0.15);
+      wake.userData.id = "wake";
+      device.add(wake);
+      pickables.push(wake);
+
+      /* ---------- pointer interaction ---------- */
+      var raycaster = new THREE.Raycaster();
+      var pointer = new THREE.Vector2();
+      var draggingKnob = false, draggingOrbit = false;
+      var lastX = 0, lastY = 0, moved = false;
+
+      function hitId(e) {
+        var rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        var hits = raycaster.intersectObjects(pickables, false);
+        return hits.length ? hits[0].object.userData.id : null;
+      }
+
+      renderer.domElement.addEventListener("pointermove", function (e) {
+        if (draggingKnob) {
+          var dx = e.clientX - lastX;
+          lastX = e.clientX; moved = true;
+          state.knob += dx * 0.02;
+          grip.rotation.y = state.knob;
+          if (state.mode === "skills") {
+            var ns = SKILLS.length;
+            state.skill = ((Math.round(state.knob / (Math.PI / 6)) % ns) + ns) % ns;
+            renderChoices();
+            paintScreen();
+          } else if (window.DK_APP) {
+            /* 非技能态：旋钮就是上下键，转它翻对话（转满一圈 ≈ 从头翻到尾） */
+            window.DK_APP.scroll(dx * 0.02 * 110);
+          }
+          return;
+        }
+        if (draggingOrbit) {
+          orbit.theta -= (e.clientX - lastX) * 0.008;
+          orbit.phi -= (e.clientY - lastY) * 0.008;
+          orbit.phi = Math.max(0.15, Math.min(1.35, orbit.phi));
+          lastX = e.clientX; lastY = e.clientY; moved = true;
+          applyCam();
+          return;
+        }
+        renderer.domElement.style.cursor = hitId(e) ? "pointer" : "grab";
+      });
+
+      renderer.domElement.addEventListener("pointerdown", function (e) {
+        camTween = null;          /* user takes over the camera */
+        clearViewActive();
+        var id = hitId(e);
+        lastX = e.clientX; lastY = e.clientY; moved = false;
+        if (id === "knob" || id === "screen") {
+          draggingKnob = true;
+          if (window.DK_APP) window.DK_APP.knob(true);
+          renderer.domElement.setPointerCapture(e.pointerId);
+          if (id === "screen" && state.mode === "idle") trigger("wake");
+          return;
+        }
+        if (id) {
+          pressVisual(id, true);
+          trigger(id);
+          return;
+        }
+        draggingOrbit = true;
+        renderer.domElement.setPointerCapture(e.pointerId);
+      });
+
+      function endDrag(e) {
+        if (draggingKnob && !moved && state.mode === "skills") confirmSkill();
+        if (draggingKnob && window.DK_APP) window.DK_APP.knob(false);
+        draggingKnob = false; draggingOrbit = false;
+        Object.keys(keyMeshes).forEach(function (k) { pressVisual(k, false); });
+      }
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", endDrag);
+
+      renderer.domElement.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        camTween = null;
+        clearViewActive();
+        orbit.radius *= e.deltaY > 0 ? 1.06 : 0.94;
+        orbit.radius = Math.max(3.2, Math.min(10, orbit.radius));
+        applyCam();
+      }, { passive: false });
+
+      /* ---------- actions ---------- */
+      var timers = [];
+      function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+      function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+      function trigger(id) {
+        setActiveKey(["k1", "k2", "record", "reject", "backspace", "accept"].indexOf(id) !== -1 ? id : "");
+        if (id === "wake") return wakeUp();
+        if (id === "k1") return showNewChat();
+        if (id === "k2") return showSkills();
+        if (id === "record") return startListen();
+        if (id === "accept") return accept();
+        if (id === "reject") return reject();
+        if (id === "backspace") return backspace();
+      }
+
+      function wakeUp() {
+        state.mode = "wake";
+        setLed("busy", "侧边键 · 前台唤起（Ctrl+Space）");
+        setFlow([0]);
+        setTranscript("<em>短按侧边键：先把 DuMate 拉到前台——界面级快捷键后台不生效，这步不能省。</em>");
+        paintScreen();
+        wakeMat.emissive = new THREE.Color(0x2255cc);
+        later(function () {
+          wakeMat.emissive = new THREE.Color(0x000000);
+          if (state.mode === "wake") {
+            state.mode = "idle";
+            setLed("", "已连接 · 等待说话");
+            paintScreen();
+          }
+        }, 1100);
+      }
+      function showNewChat() {
+        clearTimers();
+        state.mode = "newchat";
+        setLed("busy", "键 1 · 新建会话（Ctrl+N）");
+        setFlow([3]);
+        setTranscript("<b>键 1</b> · 新建会话：DuMate 置前 → 注入 Ctrl+N。出厂预置，Dukey 可改。");
+        paintScreen();
+        later(function () {
+          if (state.mode === "newchat") {
+            state.mode = "idle";
+            setLed("", "空闲 · 待机表盘");
+            paintScreen();
+          }
+        }, 2600);
+      }
+      function showSkills() {
+        clearTimers();
+        state.mode = "skills";
+        state.skill = 0;
+        state.knob = 0; grip.rotation.y = 0;
+        setLed("busy", "键 2 · 技能面板（/）· 旋钮选择");
+        setFlow([4, 5]);
+        setTranscript("<b>键 2</b> · 技能面板：注入 /，旋钮接管上下选择，回车 / 按下旋钮确认。出厂预置，Dukey 可改。");
+        renderChoices();
+        paintScreen();
+      }
+      function confirmSkill() {
+        state.mode = "skilldone";
+        setLed("", "已选择技能：" + SKILLS[state.skill]);
+        setFlow([4, 5]);
+        setTranscript("旋钮选定 → 回车注入 <b>" + SKILLS[state.skill] + "</b>。<em>「旋钮翻阅 Agent 回答上下文」为规划中，首版兜底：会话切换。</em>");
+        renderChoices();
+        paintScreen();
+        later(function () {
+          if (state.mode === "skilldone") {
+            state.mode = "idle";
+            setLed("", "空闲 · 待机表盘");
+            paintScreen();
+          }
+        }, 2600);
+      }
+      function startListen() {
+        clearTimers();
+        state.mode = "listen";
+        state.text = "";
+        setLed("listen", "Record · 按住说话（长按 Ctrl+/）");
+        setFlow([1, 2]);
+        setTranscript("<em>按住 Record 说话，松手停止转写…</em>");
+        paintScreen();
+        later(function () {
+          state.text = PHRASE;
+          state.mode = "draft";
+          setLed("busy", "ASR 完成 · 待确认");
+          setFlow([2]);
+          setTranscript(PHRASE);
+          paintScreen();
+        }, 1700);
+      }
+      function accept() {
+        if (state.mode === "skills") return confirmSkill();
+        /* 回车发送：一下直接发出去。原先要先弹「去向」再让旋钮选，两步太绕 */
+        if (state.mode === "draft") {
+          state.mode = "done";
+          setLed("", "已发送 · DuMate 开始执行");
+          setFlow([6]);
+          setTranscript("<b>已发送：</b>" + (state.text || PHRASE) + "<br><em>回车发送 → DuMate 直接执行</em>");
+          renderChoices();
+          paintScreen();
+          later(function () {
+            if (state.mode === "done") {
+              state.mode = "idle";
+              setLed("", "空闲 · 待机表盘");
+              paintScreen();
+            }
+          }, 1900);
+        }
+      }
+      function reject() {
+        state.mode = "idle";
+        state.text = "";
+        setLed("", "已丢弃 · 回到空闲");
+        setFlow([]);
+        setTranscript("<em>已 Reject。可以说下一句。</em>");
+        renderChoices();
+        paintScreen();
+      }
+      function backspace() {
+        if (!state.text) return;
+        state.text = state.text.slice(0, Math.max(0, state.text.length - 8));
+        if (!state.text) {
+          state.mode = "idle";
+          setTranscript("<em>已清空。</em>");
+        } else {
+          state.mode = "draft";
+          setTranscript(state.text);
+        }
+        paintScreen();
+      }
+
+      document.querySelectorAll(".key-btn").forEach(function (b) {
+        b.addEventListener("click", function () { trigger(b.getAttribute("data-id")); });
+      });
+
+      document.getElementById("resetBtn").onclick = function () {
+        clearTimers();
+        camTween = null;
+        state.mode = "idle"; state.text = ""; state.knob = 0; state.skill = 0;
+        grip.rotation.y = 0;
+        wakeMat.emissive = new THREE.Color(0x000000);
+        setActiveKey("");
+        setLed("", "空闲 · 待机表盘");
+        setFlow([]);
+        setTranscript("<em>还没有内容。按 Record 试一次，或点「自动导览」。</em>");
+        renderChoices();
+        paintScreen();
+      };
+
+      /* ---------- guided tour: 五幕「出厂预装」剧本（对应梳理笔记 3.3 预置键位） ---------- */
+      document.getElementById("playBtn").onclick = function () {
+        document.getElementById("resetBtn").click();
+        clearViewActive();
+
+        /* 第一幕 · 侧边键前台唤起（正面视角） */
+        later(function () {
+          tweenCamera(VIEWS.front, 800);
+          setFlow([0]);
+          setLed("busy", "侧边键 · 前台唤起（Ctrl+Space）");
+          setTranscript("<em>第一幕：短按侧边键，先把 DuMate 拉到前台——界面级快捷键后台不生效，这步不能省。</em>");
+          wakeMat.emissive = new THREE.Color(0x2255cc);
+          state.mode = "wake"; paintScreen();
+        }, 300);
+        later(function () { wakeMat.emissive = new THREE.Color(0x000000); }, 1500);
+
+        /* 第二幕 · Record 按住说话 → ASR 转写（推近麦克风键） */
+        later(function () {
+          tweenCamera({ theta: -0.55, phi: 1.02, radius: 3.1, target: [-1.05, 1.15, 0.55] }, 850);
+          pressVisual("record", true);
+          state.mode = "listen"; state.text = "";
+          setLed("listen", "Record · 按住说话（长按 Ctrl+/）");
+          setFlow([1, 2]);
+          setTranscript("<em>第二幕：按住 Record 说话，松手停止转写…</em>");
+          paintScreen();
+        }, 2100);
+        later(function () {
+          pressVisual("record", false);
+          state.text = PHRASE;
+          state.mode = "draft";
+          setLed("busy", "ASR 完成 · 待确认");
+          setFlow([2]);
+          setTranscript(PHRASE);
+          paintScreen();
+        }, 3900);
+
+        /* 第三幕 · 键 1 新建会话（推近键 1，圆屏画 Ctrl+N 键帽） */
+        later(function () {
+          tweenCamera({ theta: -0.85, phi: 0.95, radius: 2.9, target: [-1.12, 1.38, -0.5] }, 800);
+          pressVisual("k1", true);
+          state.mode = "newchat";
+          setLed("busy", "键 1 · 新建会话（Ctrl+N）");
+          setFlow([3]);
+          setTranscript("<b>第三幕：键 1</b> · 新建会话——DuMate 已置前，注入 Ctrl+N。出厂预置，Dukey 可改。");
+          paintScreen();
+        }, 5300);
+        later(function () { pressVisual("k1", false); }, 6300);
+
+        /* 第四幕 · 键 2 技能面板 + 旋钮选 Skill（俯看旋钮，转两档选中如流） */
+        later(function () {
+          tweenCamera({ theta: -0.85, phi: 0.95, radius: 2.9, target: [-1.12, 1.32, -0.05] }, 700);
+          pressVisual("k2", true);
+          state.mode = "skills"; state.skill = 0; state.knob = 0;
+          grip.rotation.y = 0;
+          setLed("busy", "键 2 · 技能面板（/）· 旋钮选择");
+          setFlow([4, 5]);
+          setTranscript("<b>第四幕：键 2</b> · 技能面板——注入 /，旋钮接管上下选择。");
+          renderChoices();
+          paintScreen();
+        }, 7100);
+        later(function () { pressVisual("k2", false); }, 8000);
+        later(function () {
+          tweenCamera({ theta: 0.35, phi: 0.5, radius: 3.0, target: [0, 1.25, 0] }, 750);
+        }, 8500);
+        later(function () {
+          state.knob = Math.PI / 6; grip.rotation.y = state.knob;
+          state.skill = 1; renderChoices(); paintScreen();
+        }, 9300);
+        later(function () {
+          state.knob = Math.PI / 3; grip.rotation.y = state.knob;
+          state.skill = 2; renderChoices(); paintScreen();
+        }, 10100);
+        later(function () {
+          state.mode = "skilldone";
+          setLed("", "已选择技能：如流 · 发消息");
+          setFlow([4, 5]);
+          setTranscript("旋钮选定 → 回车注入 <b>如流 · 发消息</b>。<em>「旋钮翻阅 Agent 回答上下文」为规划中，首版兜底：会话切换。</em>");
+          renderChoices();
+          paintScreen();
+        }, 11000);
+
+        /* 第五幕 · 回车发送收口（回到斜视） */
+        later(function () {
+          tweenCamera(VIEWS.iso, 900);
+          pressVisual("accept", true);
+          state.mode = "done";
+          setLed("", "已发送 · DuMate 开始执行");
+          setFlow([6]);
+          setTranscript("<b>第五幕：已发送</b>——" + PHRASE + "<br><em>经 如流 · 发消息 执行</em>");
+          renderChoices();
+          paintScreen();
+        }, 12600);
+        later(function () { pressVisual("accept", false); }, 13500);
+        later(function () {
+          state.mode = "idle";
+          setLed("", "空闲 · 待机表盘");
+          paintScreen();
+        }, 15000);
+      };
+
+      /* ---------- resize + loop ---------- */
+      function resizeStage() {
+        var s = stageSize();
+        camera.aspect = s.w / s.h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(s.w, s.h);
+        applyCam();
+      }
+      window.addEventListener("resize", resizeStage);
+      if (window.ResizeObserver) new ResizeObserver(resizeStage).observe(stage);
+
+      var clock = new THREE.Clock();
+      var renderDead = false;
+      function easeInOut(p) {
+        return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      }
+      function tick() {
+        if (renderDead) return;
+        var t = clock.getElapsedTime();
+        if (camTween) {
+          var p = Math.min(1, (performance.now() - camTween.t0) / camTween.dur);
+          var e = easeInOut(p);
+          orbit.theta = camTween.from.theta + (camTween.to.theta - camTween.from.theta) * e;
+          orbit.phi = camTween.from.phi + (camTween.to.phi - camTween.from.phi) * e;
+          orbit.radius = camTween.from.radius + (camTween.to.radius - camTween.from.radius) * e;
+          target.lerpVectors(camTween.from.t, camTween.to.t, e);
+          applyCam();
+          if (p >= 1) camTween = null;
+        }
+        if (state.mode === "listen") { waveT = t; paintScreen(); }
+        /* 待机时图标在眨眼：只在换帧的那一帧重画，别每帧都传一次纹理 */
+        else if (state.mode === "idle" && blinkFrame(performance.now()) !== idleFrame) paintScreen();
+        requestAnimationFrame(tick);
+        try {
+          renderer.render(scene, camera);
+        } catch (err) {
+          renderDead = true;
+          __fatal("渲染失败：" + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      setFlow([]);
+      paintScreen();
+      /* 开场：从远处滑入默认斜视 */
+      tweenCamera(VIEWS.iso, 1500);
+      tick();
+      };
+
+      try {
+        main();
+      } catch (err) {
+        __fatal("初始化失败：" + (err && err.message ? err.message : String(err)));
+      }
+    })();
+
+</script>
+<script>
+/* ============================================================
+   DuMate 界面复刻 —— 由 3D 键盘状态机驱动
+   3D 侧每次状态变化都会调用 paintScreen()，我们在那里挂 sync()。
+   ============================================================ */
+(function () {
+  var app = document.getElementById("dkApp");
+  if (!app) return;
+
+  var TITLE = "智能水龙头AI视觉技术开发方案";
+  var PHRASE = "帮我把今天的周报整理成三条待办，发到如流。";
+  var SKILLS = window.DK_SKILLS || ["百度搜索", "百度百科", "文档解析", "百度网盘"];
+
+  var STEPS = [
+    { t: "规划智能水龙头技术开发方案的整体架构", s: "done" },
+    { t: "撰写技术方案内容（电路、元件、结构、软件等）", s: "done" },
+    { t: "生成图文并茂的PDF技术方案文档", s: "done" },
+    { t: "检索类似功能的专利作为参考", s: "run" }
+  ];
+  var FILES = ["content_simple.json", "content.json"];
+  var CONNECTORS = ["WebSearch"];
+  var CALL_SKILLS = ["PDF"];
+
+  /* 真实会话（取自 2026-09-11 录屏）*/
+  var SEARCH_HITS = [
+    ["雅莱五金申请智能水龙头控制方法及系统专利,可智能判定放水时间", "163.com"],
+    ["兴源智能AI视觉水表专利获批:多模态识别技术赋能智慧水务", "sohu.com"],
+    ["富俊汇赢科技申请水龙头的遥控装置专利,能够将现有的机械式水龙头轻松升级为感应式水龙头", "163.com"],
+    ["泉州鑫中铸获智能化过滤水龙头专利,AI助力设计创新", "news.sohu.com"]
+  ];
+  var STREAM = [
+    { k: "tool", lang: "bash", note: "文件可能不存在或者为空。让我检查一下这个目录。" },
+    { k: "tool", lang: "bash", note: "创建bash脚本" },
+    { k: "think", text: "临时目录可能已经被清理了。让我尝试使用一个更简单的content.json来测试，看看是否是某个特定内容导致的问题。" },
+    { k: "file", note: "写入 content_simple.json" },
+    { k: "think", text: "让我测试这个简化版本是否能正常生成PDF。" },
+    { k: "tool", lang: "bash", note: "创建bash脚本" },
+    { k: "think", text: "简化版可以成功生成。现在我需要逐步添加内容，找出问题所在。让我尝试添加更多内容，特别是图表部分。" },
+    { k: "tool", lang: "bash", note: "创建bash脚本" },
+    { k: "think", text: "简化版本可以生成，说明问题可能出在原content.json的某些特殊字符或格式上。让我检查一下原文件中是否有问题。我怀疑可能是：1.某些特殊字符（如\"+\"符号）2.表格中的某些…" },
+    { k: "tool", lang: "json", note: "更新任务清单" },
+    { k: "search", q: "智能水龙头 AI视觉识别 自动控水 专利", n: "20条结果" },
+    { k: "think", text: "我找到了很多相关的专利信息。让我整理一下最相关的专利：" },
+    { k: "answer", text: "雅莱五金的智能水龙头控制方法及系统专利（公开号CN119914754A）- 这个最相关，涉及图像识别技术判定放水时间\n富俊汇赢科技的水龙头遥控装置专利（公开号CN121719960A）- 可以将机械水龙头升级为感应式\n兴源科技的智能水龙头及控制方法专利（公开号CN120083860A）- 涉及水温流量控制\n泉州鑫中铸的水龙头无线控制模组专利（授权公告号CN223740157U）- 无线控制改造" }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, cls, html) {
+    var d = document.createElement(tag);
+    if (cls) d.className = cls;
+    if (html != null) d.innerHTML = html;
+    return d;
+  };
+  var stream = $("appStream"), composer = $("appComposer"), composerText = $("appComposerText");
+  var titleEl = $("appTitle"), stateEl = $("appState"), badge = $("winBadge");
+
+  /* ---------- 静态渲染：右栏 ---------- */
+  function paintRail() {
+    $("appSteps").innerHTML = STEPS.map(function (s, i) {
+      var mk = s.s === "done" ? "✓" : (s.s === "run" ? "●" : String(i + 1));
+      return '<div class="step ' + s.s + '"><span class="mk">' + mk + "</span><span>" + s.t + "</span></div>";
+    }).join("");
+    $("appFiles").innerHTML = FILES.map(function (f) {
+      return '<div class="file"><span class="ext">JS</span>' + f + "</div>";
+    }).join("");
+    $("appCalls").innerHTML =
+      CONNECTORS.map(function (c) { return '<div class="call"><span>⊕</span>' + c + "</div>"; }).join("") +
+      CALL_SKILLS.map(function (s) { return '<div class="call"><span>◇</span>' + s + "</div>"; }).join("");
+    $("cntSteps").textContent = STEPS.length;
+    $("cntFiles").textContent = FILES.length;
+    $("cntCalls").textContent = CONNECTORS.length + CALL_SKILLS.length;
+  }
+
+  /* ---------- 静态渲染：会话流 ---------- */
+  function blockNode(b) {
+    if (b.k === "tool") {
+      return el("div", "blk", '<span class="tool">' + b.lang + ' <span class="lang">▾</span></span>' +
+        '<div class="think" style="margin-top:7px"><span class="mark">i</span><span>' + b.note + "</span></div>");
+    }
+    if (b.k === "file") {
+      return el("div", "blk", '<span class="tool">' +
+        '<span class="ext" style="width:14px;height:14px;border-radius:4px;display:inline-grid;place-items:center;font-size:7px;font-weight:700;background:#e7edf6;color:#4a6fa5">JS</span> ' +
+        b.note + "</span>");
+    }
+    if (b.k === "think" || b.k === "answer") {
+      var cls = b.k === "answer" ? "think" : "think";
+      return el("div", "blk", '<div class="' + cls + '"><span class="mark">i</span><span style="white-space:pre-wrap">' + b.text + "</span></div>");
+    }
+    if (b.k === "search") {
+      var box = el("div", "blk searchbox");
+      box.appendChild(el("div", "q", '<span class="ic">⌕</span><span>百度搜索：' + b.q + '</span><span class="n">' + b.n + "</span>"));
+      SEARCH_HITS.forEach(function (h) {
+        box.appendChild(el("div", "hit",
+          '<span class="fav">◈</span><span class="name">' + h[0] + '</span><span class="dom">' + h[1] + "</span>"));
+      });
+      return box;
+    }
+    return el("div", "blk");
+  }
+
+  function renderConversation() {
+    stream.innerHTML = "";
+    STREAM.forEach(function (b) { stream.appendChild(blockNode(b)); });
+    scrollBottom(false);
+  }
+
+  function scrollBottom(smooth) {
+    requestAnimationFrame(function () {
+      stream.scrollTo({ top: stream.scrollHeight, behavior: smooth === false ? "auto" : "smooth" });
+    });
+  }
+
+  function setTitle(t, running) {
+    titleEl.textContent = t;
+    stateEl.textContent = running ? "运行中" : "已就绪";
+    stateEl.className = "state" + (running ? " run" : "");
+  }
+
+  function setComposer(text, focused) {
+    composerText.textContent = text;
+    composerText.className = text ? "txt" : "ph";
+    composer.classList.toggle("focus", !!focused);
+  }
+
+  /* ---------- 提示 ---------- */
+  var toastEl = null, toastTimer = null;
+  function toast(msg, ms) {
+    if (toastEl) toastEl.remove();
+    clearTimeout(toastTimer);
+    toastEl = el("div", "toast", msg);
+    app.parentNode.appendChild(toastEl);
+    toastTimer = setTimeout(function () { if (toastEl) { toastEl.remove(); toastEl = null; } }, ms || 1600);
+  }
+
+  /* ---------- 技能弹出层 ---------- */
+  var pop = null, popList = null, popRows = [];
+  function openPopover() {
+    closePopover();
+    pop = el("div", "popover");
+    pop.appendChild(el("div", "p-head",
+      '<span class="k">/</span><span>技能面板</span>' +
+      '<span class="hint">旋钮选择 · 按下确认</span>'));
+    popList = el("div", "list");
+    SKILLS.forEach(function (t, i) {
+      popList.appendChild(el("div", "row" + (i === 0 ? " sel" : ""),
+        '<span class="ic">◇</span><span>' + t + "</span>" +
+        '<span class="knob-mark">◀ 旋钮</span>'));
+    });
+    pop.appendChild(popList);
+    pop.appendChild(el("div", "p-foot", "出厂预置；进阶改键在 Dukey"));
+    app.querySelector(".composer-wrap").appendChild(pop);
+    popRows = Array.prototype.slice.call(popList.children);
+  }
+  function closePopover() { if (pop) { pop.remove(); pop = null; popRows = []; } }
+
+  function selectPopover(idx) {
+    popRows.forEach(function (r, i) {
+      var on = i === idx;
+      r.classList.toggle("sel", on);
+      if (on) r.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+  }
+
+  /* ---------- 转写打字机 ---------- */
+  var typer = null;
+  function stopTyper() { if (typer) { clearInterval(typer); typer = null; } }
+  function typeIn(text, ms, done) {
+    stopTyper();
+    setComposer("", true);
+    var n = 0, step = Math.max(1, Math.round(text.length / (ms / 45)));
+    composerText.className = "txt";
+    typer = setInterval(function () {
+      n = Math.min(text.length, n + step);
+      composerText.textContent = text.slice(0, n);
+      if (n >= text.length) { stopTyper(); if (done) done(); }
+    }, 45);
+  }
+
+  /* ---------- 声波 ---------- */
+  var waveEl = null, waveBars = [], waveRaf = 0;
+  function startWave() {
+    stopWave();
+    waveEl = el("div", "wave");
+    for (var i = 0; i < 22; i++) {
+      var b = el("i");
+      waveEl.appendChild(b);
+      waveBars.push(b);
+    }
+    composer.insertBefore(waveEl, composer.querySelector(".bottom"));
+    var t0 = performance.now();
+    (function loop() {
+      var t = (performance.now() - t0) / 1000;
+      waveBars.forEach(function (b, i) {
+        var h = 4 + Math.abs(Math.sin(t * 5 + i * 0.55)) * (17 + (i % 3) * 4);
+        b.style.height = h + "px";
+      });
+      waveRaf = requestAnimationFrame(loop);
+    })();
+  }
+  function stopWave() {
+    cancelAnimationFrame(waveRaf);
+    waveBars = [];
+    if (waveEl) { waveEl.remove(); waveEl = null; }
+  }
+
+  /* ---------- 提交：用户气泡 → 工具流 → 自动滚动 ---------- */
+  var streamTimers = [];
+  function clearStreamTimers() { streamTimers.forEach(clearTimeout); streamTimers = []; }
+  function push(fn, ms) { streamTimers.push(setTimeout(fn, ms)); }
+
+  function commit() {
+    clearStreamTimers();
+    stopWave();
+    stopTyper();
+    setComposer("", false);
+    $("appSend").classList.add("stop");
+    $("appSend").textContent = "■";
+    var es = stream.querySelector(".empty-state");
+    if (es) es.parentNode.removeChild(es);
+
+    var bubble = el("div", "blk", '<div class="user-bubble">' + PHRASE + "</div>");
+    stream.appendChild(bubble);
+    stream.appendChild(el("div", "blk sys-flag", "已发送 · DuMate 开始执行"));
+    scrollBottom();
+
+    /* 逐块流式追加，每追加一块就滚一次 —— 这就是「对话框上下滚动」 */
+    var delay = 520;
+    STREAM.forEach(function (b, i) {
+      push(function () {
+        stream.appendChild(blockNode(b));
+        scrollBottom();
+      }, delay);
+      delay += (b.k === "search" ? 900 : 620);
+    });
+    push(function () {
+      $("appSend").classList.remove("stop");
+      $("appSend").textContent = "↑";
+      /* 进程推进：最后一步完成 */
+      STEPS[3].s = "done";
+      paintRail();
+      setTitle(TITLE, false);
+    }, delay + 900);
+  }
+
+  /* ---------- 模式切换 ---------- */
+  var lastMode = null;
+
+  /* 离开 确认 / 技能 两态时，左栏候选列表必须收起（它由 3D 侧渲染，本侧负责清） */
+  function clearOptions() {
+    var box = $("options");
+    box.hidden = true; box.innerHTML = "";
+  }
+
+  function enterMode(m, prev) {
+    if (m !== "skills") clearOptions();
+    switch (m) {
+      case "wake":
+        app.classList.add("dim");
+        badge.textContent = "唤起中…";
+        setTimeout(function () {
+          app.classList.remove("dim");
+          badge.textContent = "已连接";
+          toast("DuMate 已置前", 1200);
+        }, 240);
+        break;
+
+      case "newchat":
+        clearStreamTimers(); stopWave(); stopTyper(); closePopover();
+        setComposer("", true);
+        stream.innerHTML = "";
+        stream.appendChild(el("div", "empty-state",
+          '<img src="img/dumate-icon.png" alt="" /><b>新会话</b><span>按住 Record 说话，或直接输入</span>'));
+        setTitle("新会话", false);
+        badge.textContent = "新建会话";
+        /* 新会话 = 空会话：右栏三块跟着清空，等 commit 时再长回来 */
+        $("appSteps").innerHTML = ""; $("appFiles").innerHTML = ""; $("appCalls").innerHTML = "";
+        $("cntSteps").textContent = "0"; $("cntFiles").textContent = "0"; $("cntCalls").textContent = "0";
+        break;
+
+      case "listen":
+        closePopover();
+        badge.textContent = "听写中";
+        stateEl.textContent = "听写中";
+        startWave();
+        break;
+
+      case "draft":
+        stopWave();
+        badge.textContent = "待确认";
+        setComposer("", true);
+        typeIn(PHRASE, 700);
+        break;
+
+      case "done":
+        closePopover();
+        commit();
+        badge.textContent = "已发送";
+        setTitle(TITLE, true);
+        break;
+
+      case "skills":
+        stopWave(); stopTyper();
+        openPopover();
+        selectPopover(0);
+        badge.textContent = "技能面板";
+        break;
+
+      case "skilldone":
+        var s = SKILLS[lastSkill] || SKILLS[0];
+        closePopover();
+        setComposer("/" + s, true);
+        toast("已注入技能：" + s, 1500);
+        badge.textContent = "已连接";
+        break;
+
+      case "idle":
+        stopWave();
+        /* 从 draft 掉回 idle = Reject */
+        if (prev === "draft") {
+          closePopover();
+          setComposer("", false);
+          var last = stream.lastElementChild;
+          if (last && last.classList.contains("sys-flag")) last.textContent = "已丢弃";
+          toast("已 Reject", 1200);
+        }
+        badge.textContent = "已连接";
+        break;
+    }
+    syncTarget();
+  }
+
+  /* ---------- 旋钮旋转的落点：对话区上下滚 ---------- */
+  /* 真机上旋钮就是上下键，滚的是指针所在的那个窗口。演示里鼠标得停在键盘区
+     才能拖旋钮，没法一边把鼠标搁在 DuMate 窗口里、一边转，所以改成：
+     鼠标停进 DuMate 窗口时点亮对话区（外加一枚提示），拖旋钮时也亮，滚的就是它 */
+  var streamEl = $("appStream"), rMid = document.querySelector(".r-mid");
+  var hoverApp = false, knobDrag = false;
+
+  function scrollable() { return streamEl.scrollHeight - streamEl.clientHeight > 4; }
+
+  function syncTarget() {
+    rMid.classList.toggle("scroll-target",
+      scrollable() && (hoverApp || knobDrag) && lastMode !== "skills");
+  }
+
+  var appPane = document.querySelector(".pane-app");
+  appPane.addEventListener("pointerenter", function () { hoverApp = true; syncTarget(); });
+  appPane.addEventListener("pointerleave", function () { hoverApp = false; syncTarget(); });
+
+  /* ---------- 与 3D 状态机对接 ---------- */
+  var lastSkill = 0, lastWaveOn = false;
+
+  function sync(state) {
+    if (state.mode !== lastMode) {
+      var prev = lastMode;
+      lastMode = state.mode;
+      if (state.mode === "skills" || state.mode === "skilldone") lastSkill = state.skill;
+      enterMode(state.mode, prev);
+    }
+    if (state.mode === "skills") { lastSkill = state.skill; selectPopover(state.skill); }
+  }
+  window.DK_APP = {
+    sync: sync,
+    /* 3D 侧拖旋钮时逐帧调进来。技能态归技能面板，其余态直接翻对话 */
+    scroll: function (dy) { if (dy && scrollable()) streamEl.scrollTop += dy; },
+    knob: function (on) {
+      knobDrag = on;
+      /* 拖动期间关掉平滑滚动，否则一堆小增量互相打断、跟手很差；松手恢复给流式追加用 */
+      streamEl.style.scrollBehavior = on ? "auto" : "";
+      syncTarget();
+    }
+  };
+
+  /* ---------- 复位（含导览调用） ---------- */
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    clearStreamTimers(); stopWave(); stopTyper(); closePopover(); clearOptions();
+    STEPS[3].s = "run";
+    paintRail();
+    setTitle(TITLE, true);
+    setComposer("", false);
+    badge.textContent = "已连接";
+    renderConversation();
+    lastMode = null;
+  });
+
+  /* ---------- 启动 ---------- */
+  paintRail();
+  renderConversation();
+  window.addEventListener("resize", function () { selectPopover(lastSkill); });
+})();
+</script>
+<script>
+/* ============================================================
+   能力生态 · 3D 星图
+   总线视图：DuMate 内核 + Agent 环 + Skill 环
+   秒哒实战：七个 Skill 节点重排成一条上升链路，配实拍七步
+   与上方键盘演示是两套独立场景，互不干扰
+   ============================================================ */
+(function () {
+  var stage = document.getElementById("stage2");
+  var labels = document.getElementById("ecoLabels");
+  var panel = document.getElementById("ecoPanel");
+  var rail = document.getElementById("ecoRail");
+  var tabs = document.getElementById("ecoTabs");
+  var viewBus = document.getElementById("epBus");
+  var viewMiaoda = document.getElementById("epMiaoda");
+  var lb = document.getElementById("lb");
+  var fb = document.getElementById("fallback2");
+  if (!stage || !panel || !rail || !tabs || !viewBus || !viewMiaoda) return;
+
+  /* ---------------- 数据 ---------------- */
+  var AGENTS = [
+    { id: "miaoda", kind: "agent", hot: true, name: "秒哒", sub: "应用生成",
+      desc: "用自然语言把需求直接做成能上线的应用：多端预览、可视化编辑、代码导出、数据后台都在里面。下面七步是它的实拍。" },
+    { id: "comate", kind: "agent", name: "Comate", sub: "代码",
+      desc: "面向写代码的场景，落在 IDE 里做补全、生成和改造。" },
+    { id: "office", kind: "agent", name: "办公 Agent", sub: "调研 · 文档 · 汇报",
+      desc: "说不清属于哪个工种的活交给它：查资料、读长文、整理结论、写汇报。" }
+  ];
+
+  /* 七个 Skill 全部取百度一方能力，名字对齐客户给的《百度 Skill 全览图》
+     （Snapzy_2026-09-11_13-18-54_228.png，百度官方工具及 MCP 共计 75+）。
+     图上带「独家」标记的：百度搜索 / 百度百科 / 百度网盘 / 百度地图；
+     带「特色」标记的：文档解析 / 百度伐谋。
+     如流不在这张图的第一组里（那是可接入的 Skill / MCP 板），
+     它是 DuMate 的原生技能，出处见 百度智能云 DuMate 更新动态。 */
+  var SKILLS = [
+    { id: "search",   kind: "skill", name: "百度搜索", sub: "联网检索", desc: "查资料、找依据，结果带来源，能直接落进文档里当引用。" },
+    { id: "baike",    kind: "skill", name: "百度百科", sub: "词条 · 事实", desc: "查人物、公司、概念的权威词条，带星图和秒懂视频，给结论配一个能点开的出处。" },
+    { id: "doc",      kind: "skill", name: "文档解析", sub: "Word · Excel · PPT · PDF", desc: "解析 Office 和 PDF 里的内容，把表格、字段和段落取出来接着用。" },
+    { id: "pan",      kind: "skill", name: "百度网盘", sub: "文件 · 归档", desc: "从网盘里翻出要用的那一份，产出物也能按项目归档回去。" },
+    { id: "famou",    kind: "skill", name: "百度伐谋", sub: "数据分析 · 实验", desc: "数据分析、生成初始解、跑实验，结果回到同一次会话里。" },
+    { id: "map",      kind: "skill", name: "百度地图", sub: "地点 · 路线", desc: "把地址解析成结构化坐标和路线，交给后面的步骤直接用。" },
+    { id: "infoflow", kind: "skill", name: "如流", sub: "消息 · 知识库", desc: "往人、群或知识库发消息，不用自己复制过去。" }
+  ];
+
+  /* 七步实拍，截图来自客户提供的录屏，逐张落在自己那一章（见 秒哒七步配图校验.png） */
+  var STEPS = [
+    { n: "01", short: "提需求", title: "一句话，提出开发需求", img: "img/miaoda-1.png",
+      desc: "在 DuMate 输入框里打「调用 秒哒」，从技能面板里选中它，然后用自己的话讲要什么。视频里这句话只说了一件事：做一个企业碳排放与能源管理平台。需求不用先写成文档。" },
+    { n: "02", short: "快速生成", title: "秒哒 Skill，快速生成", img: "img/miaoda-2.png",
+      desc: "秒哒把这句话拆成六个模块：能源总览、碳排放分析、能耗监控、节能分析、减碳成果、数据报告。每个模块给出要用的可视化控件，再定下视觉风格：深蓝底、绿色主调、浅蓝和橙色做数据色。随后直接构建、发布，回一个线上链接。" },
+    { n: "03", short: "多端预览", title: "页面预览 · 多端适配", img: "img/miaoda-3.png",
+      desc: "同一份应用，电脑端走侧边栏导航，手机端走底部导航。应用基础信息里放电脑和手机两份预览，简介也自动写好，分享出去就是这个样子。" },
+    { n: "04", short: "可视化编辑", title: "可视化编辑 · 即改即见", img: "img/miaoda-4.png",
+      desc: "在页面上直接点中一个元素，右侧出现它的文本、字体、文字颜色、边框、圆角和边距。改完就是最终效果，不用回到对话里描述「那个数字再大一点」。" },
+    { n: "05", short: "需求文档", title: "文档查看 · 结构清晰", img: "img/miaoda-5.png",
+      desc: "跟着应用一起产出需求文档.md：应用概述、名称、描述、视觉风格、用户与使用场景、每个模块的功能，最后单独列一节「本期不实现功能」。评审和验收都有依据。" },
+    { n: "06", short: "全栈代码", title: "代码查看 · 全栈可控", img: "img/miaoda-6.png",
+      desc: "秒哒里能切到代码视图，是一份完整的 React + TypeScript 工程：src/app.tsx、config.ts、supabase、tests、vite 配置。README 里写了目录结构和本地运行步骤。客户要自己接手时，拿到的是一份能跑起来的工程。" },
+    { n: "07", short: "数据分析", title: "数据分析 · 洞察直达", img: "img/miaoda-7.png",
+      desc: "应用上线后自带数据后台：浏览量 PV、访问人数 UV、页面平均停留时长、设备分析、地区 TOP 10。不用再另接一套统计。" }
+  ];
+
+  var mode = "bus", sel = null, step = 0;
+  var sync3d = function () {};          /* 3D 不可用时留空实现，面板照常工作 */
+  var resetCam = function () {};
+
+  /* ---------------- 右侧面板：一次建好，之后只切显隐 ---------------- */
+  viewBus.insertAdjacentHTML("beforeend", AGENTS.concat(SKILLS).map(function (n) {
+    return '<div class="ep-item" data-id="' + n.id + '" hidden>' +
+      '<div class="ep-kind">' + (n.kind === "agent" ? "Agent" : "Skill") + '</div>' +
+      '<h3 class="ep-h">' + n.name + '</h3>' +
+      '<p class="ep-sub">' + n.sub + '</p>' +
+      '<p class="ep-desc">' + n.desc + '</p>' +
+      (n.hot ? '<button class="ep-go">看秒哒实战七步</button>' : '') +
+      '</div>';
+  }).join(""));
+
+  viewMiaoda.innerHTML = STEPS.map(function (s, i) {
+    return '<div class="ep-step" data-i="' + i + '"' + (i ? " hidden" : "") + '>' +
+      '<div class="ep-kind">秒哒实战 · ' + s.n + ' / 07</div>' +
+      '<h3 class="ep-h">' + s.title + '</h3>' +
+      '<figure class="ep-shot"><img alt="' + s.title + ' 实拍截图" ' +
+        (i ? 'data-src="' + s.img + '"' : 'src="' + s.img + '"') + ' /></figure>' +
+      '<p class="ep-desc">' + s.desc + '</p>' +
+      '</div>';
+  }).join("");
+
+  rail.innerHTML = STEPS.map(function (s, i) {
+    return '<button data-i="' + i + '"' + (i ? "" : ' class="on"') + '><b>' + s.n + '</b>' + s.short + '</button>';
+  }).join("");
+
+  function showStep(i) {
+    step = Math.max(0, Math.min(STEPS.length - 1, i));
+    var blocks = viewMiaoda.querySelectorAll(".ep-step");
+    for (var k = 0; k < blocks.length; k++) {
+      blocks[k].hidden = k !== step;
+      if (k === step) {
+        var im = blocks[k].querySelector("img");
+        if (im && im.dataset.src && !im.getAttribute("src")) im.src = im.dataset.src;
+      }
+    }
+    var bs = rail.querySelectorAll("button");
+    for (var j = 0; j < bs.length; j++) bs[j].classList.toggle("on", j === step);
+    panel.scrollTop = 0;
+    sync3d();
+  }
+
+  function showSel(id) {
+    sel = id;
+    var items = viewBus.querySelectorAll(".ep-item");
+    for (var k = 0; k < items.length; k++) items[k].hidden = items[k].dataset.id !== (id || "");
+    panel.scrollTop = 0;
+    sync3d();
+  }
+
+  function setMode(m) {
+    mode = m === "miaoda" ? "miaoda" : "bus";
+    resetCam();
+    viewBus.hidden = mode !== "bus";
+    viewMiaoda.hidden = mode !== "miaoda";
+    rail.hidden = mode !== "miaoda";
+    var bs = tabs.querySelectorAll("button");
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", bs[i].dataset.mode === mode);
+    if (mode === "miaoda") showStep(step); else showSel(sel);
+  }
+
+  /* ---------------- 交互 ---------------- */
+  tabs.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-mode]");
+    if (b) setMode(b.dataset.mode);
+  });
+  rail.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-i]");
+    if (b) showStep(+b.dataset.i);
+  });
+  panel.addEventListener("click", function (e) {
+    var go = e.target.closest && e.target.closest(".ep-go");
+    if (go) { setMode("miaoda"); return; }
+    var fig = e.target.closest && e.target.closest(".ep-shot");
+    if (fig) {
+      var im = fig.querySelector("img");
+      if (im && im.getAttribute("src")) {
+        lb.querySelector("img").src = im.getAttribute("src");
+        lb.classList.add("show");
+      }
+    }
+  });
+  lb.addEventListener("click", function () { lb.classList.remove("show"); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") lb.classList.remove("show");
+    if (mode === "miaoda" && !viewMiaoda.hidden) {
+      if (e.key === "ArrowRight") showStep(step + 1);
+      if (e.key === "ArrowLeft") showStep(step - 1);
+    }
+  });
+
+  /* ---------------- 3D：DuMate 内核 + Agent 环 + Skill 环 ---------------- */
+  (function init3d() {
+    function bail(msg) {
+      if (fb) { fb.innerHTML = msg; fb.classList.add("show"); }
+    }
+    if (typeof THREE === "undefined") { bail("3D 库未加载。"); return; }
+    try {
+      var probe = document.createElement("canvas");
+      if (!(window.WebGLRenderingContext &&
+            (probe.getContext("webgl2") || probe.getContext("webgl") || probe.getContext("experimental-webgl")))) {
+        throw new Error("no webgl");
+      }
+    } catch (e) {
+      bail("当前浏览器无法再开一个 WebGL 上下文（上面键盘演示已经占了一个）。" +
+           "<br><span style='opacity:.6;font-size:12px'>关掉多余的 3D 标签页，或确认硬件加速已开启，然后刷新。</span>");
+      return;
+    }
+
+    var v3 = function (x, y, z) { return new THREE.Vector3(x, y, z); };
+    var w = function () { return stage.clientWidth || 1; };
+    var h = function () { return stage.clientHeight || 1; };
+
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(42, w() / h(), 0.1, 200);
+    var renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(w(), h());
+    if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+    if (THREE.ACESFilmicToneMapping) renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    stage.appendChild(renderer.domElement);
+    var el = renderer.domElement;
+
+    scene.add(new THREE.HemisphereLight(0xcfe2ff, 0x0a1020, 1.15));
+    var lightA = new THREE.DirectionalLight(0xffffff, 1.35); lightA.position.set(5, 9, 7); scene.add(lightA);
+    var lightB = new THREE.DirectionalLight(0x4f8fd0, 0.9); lightB.position.set(-7, -4, -6); scene.add(lightB);
+
+    /* 默认机位。链路的世界坐标由这个机位下的屏幕坐标反推，改机位要一起改 */
+    var CAM = { theta: 0.85, phi: 0.68, radius: 16.2 };
+    var TY = -1.73;
+    var target = new THREE.Vector3(0, TY, 0);
+    var orbit = { theta: CAM.theta, phi: CAM.phi, radius: CAM.radius };
+    /* 镜头目标位。切页签时回到默认机位——秒哒链路是按这个机位下的屏幕坐标摆的 */
+    var orbitT = { theta: CAM.theta, phi: CAM.phi, radius: CAM.radius };
+
+    /* 内核：线框二十面体 + DuMate 图标 + 光晕 */
+    var core = new THREE.Group(); scene.add(core);
+    var coreWire = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.05, 1),
+      new THREE.MeshBasicMaterial({ color: 0x8fc0ee, wireframe: true, transparent: true, opacity: 0.32 })
+    );
+    core.add(coreWire);
+    var logoTex = new THREE.TextureLoader().load("img/dumate-icon.png");
+    if (THREE.SRGBColorSpace) logoTex.colorSpace = THREE.SRGBColorSpace;
+    var logoSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: logoTex, transparent: true, depthWrite: false }));
+    logoSprite.scale.set(1.62, 1.52, 1);
+    core.add(logoSprite);
+    var glowCv = document.createElement("canvas"); glowCv.width = glowCv.height = 256;
+    var gg = glowCv.getContext("2d");
+    var rg = gg.createRadialGradient(128, 128, 0, 128, 128, 128);
+    rg.addColorStop(0, "rgba(120,190,255,.40)");
+    rg.addColorStop(0.42, "rgba(70,140,220,.14)");
+    rg.addColorStop(1, "rgba(20,60,120,0)");
+    gg.fillStyle = rg; gg.fillRect(0, 0, 256, 256);
+    var glow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: new THREE.CanvasTexture(glowCv), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+    }));
+    glow.scale.set(5.6, 5.6, 1);
+    core.add(glow);
+
+    function ringLine(r, y, op) {
+      var pts = [];
+      for (var i = 0; i <= 128; i++) {
+        var a = i / 128 * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
+      }
+      return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({ color: 0x4f8fd0, transparent: true, opacity: op }));
+    }
+    var RING = 4.5;
+    var ringBus = ringLine(RING, 0, 0.2);
+    scene.add(ringBus);
+
+    /* 位置：10 个节点等角距排在一个环上（3 个 Agent 连在一起占前段，7 个 Skill 占后段）。
+       秒哒实战里七个 Skill 从环上下来，重排成一条链路 */
+    var ORDER = AGENTS.concat(SKILLS);
+    var A0 = 48.7 * Math.PI / 180;
+    ORDER.forEach(function (o, i) {
+      var ang = A0 + i * Math.PI * 2 / ORDER.length;
+      o.bus = v3(Math.cos(ang) * RING, 0, Math.sin(ang) * RING);
+    });
+
+    /* 链路按默认机位下的屏幕坐标反推世界坐标：从面板左下走到右上，一路往远处退 */
+    function screenToWorld(sx, sy, depth) {
+      var eye = v3(orbit.radius * Math.sin(CAM.phi) * Math.sin(CAM.theta),
+                   TY + orbit.radius * Math.cos(CAM.phi),
+                   orbit.radius * Math.sin(CAM.phi) * Math.cos(CAM.theta));
+      var fwd = target.clone().sub(eye).normalize();
+      var right = v3(-fwd.z, 0, fwd.x).normalize();
+      var up = right.clone().cross(fwd);
+      var focal = (h() / 2) / Math.tan(camera.fov * Math.PI / 360);
+      var xc = (sx - w() / 2) / focal * depth;
+      var yc = -(sy - h() / 2) / focal * depth;
+      return eye.clone().addScaledVector(fwd, depth).addScaledVector(right, xc).addScaledVector(up, yc);
+    }
+    var CHAIN = [[0.1800, 0.7200], [0.2940, 0.6750], [0.4080, 0.6300], [0.5220, 0.5850],
+                 [0.6360, 0.5400], [0.7500, 0.4950], [0.8640, 0.4500]];
+    SKILLS.forEach(function (s, i) {
+      var c = CHAIN[i], t = i / (SKILLS.length - 1);
+      s.miaoda = screenToWorld(c[0] * w(), c[1] * h(), 16.4 - 2.6 * t);
+    });
+    AGENTS.forEach(function (a) {
+      if (a.hot) a.miaoda = screenToWorld(0.1120 * w(), 0.7620 * h(), 16.9);
+      else a.miaoda = a.bus.clone();
+    });
+
+    var nodes = [], skillNodes = [], hitList = [], hotNd = null;
+    var _s = new THREE.Vector3();
+    ORDER.forEach(function (o, oi) {
+      var isAgent = o.kind === "agent";
+      var col = o.hot ? 0x00c2b2 : (isAgent ? 0x4d8ccb : 0x3f6b9c);
+      var mat = new THREE.MeshStandardMaterial({
+        color: col, emissive: col, emissiveIntensity: o.hot ? 0.8 : 0.45,
+        roughness: 0.3, metalness: 0.15, transparent: true, opacity: 1
+      });
+      var mesh = new THREE.Mesh(new THREE.SphereGeometry(isAgent ? 0.27 : 0.2, 28, 20), mat);
+      scene.add(mesh);
+      var chip = document.createElement("div");
+      chip.className = "eco-chip" + (o.hot ? " hot" : (isAgent ? " agent" : ""));
+      chip.innerHTML = "<b></b><i></i>";
+      labels.appendChild(chip);
+      var nd = { id: o.id, kind: o.kind, hot: !!o.hot, name: o.name, sub: o.sub, si: oi - AGENTS.length,
+                 mesh: mesh, mat: mat, chip: chip, bus: o.bus, miaoda: o.miaoda,
+                 to: v3(0, 0, 0), dim: false };
+      mesh.userData.nd = nd;
+      nodes.push(nd);
+      hitList.push(mesh);
+      if (o.kind === "skill") skillNodes.push(nd);
+      if (o.hot) hotNd = nd;
+    });
+    function byId(id) {
+      for (var i = 0; i < nodes.length; i++) if (nodes[i].id === id) return nodes[i];
+      return null;
+    }
+    function setChip(nd, isM) {
+      var b = nd.chip.firstChild, i = nd.chip.lastChild;
+      if (isM && nd.kind === "skill") {
+        var s = STEPS[nd.si];
+        b.textContent = s.short; i.textContent = s.n + " / 07";
+      } else if (isM && nd.hot) {
+        b.textContent = "秒哒"; i.textContent = "执行";
+      } else {
+        b.textContent = nd.name; i.textContent = nd.sub;
+      }
+    }
+
+    /* 内核到各节点的连线 */
+    var linkGeo = new THREE.BufferGeometry();
+    var linkPos = new Float32Array(nodes.length * 6);
+    linkGeo.setAttribute("position", new THREE.BufferAttribute(linkPos, 3));
+    var linkMat = new THREE.LineBasicMaterial({ color: 0x3d6da3, transparent: true, opacity: 0.32 });
+    scene.add(new THREE.LineSegments(linkGeo, linkMat));
+
+    /* 秒哒实战里辐条跟着内核一起退场，只留一根亮线：内核 -> 秒哒 */
+    var hotGeo = new THREE.BufferGeometry();
+    hotGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3));
+    var hotLine = new THREE.Line(hotGeo,
+      new THREE.LineBasicMaterial({ color: 0x4ef0dc, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending }));
+    hotLine.visible = false;
+    scene.add(hotLine);
+
+    /* 秒哒实战：七个节点串成的链路 + 一颗沿线走的光珠 */
+    var chainGeo = new THREE.BufferGeometry();
+    var chainPos = new Float32Array(skillNodes.length * 3);
+    chainGeo.setAttribute("position", new THREE.BufferAttribute(chainPos, 3));
+    var chain = new THREE.Line(chainGeo,
+      new THREE.LineBasicMaterial({ color: 0x4ef0dc, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending }));
+    chain.visible = false;
+    scene.add(chain);
+    var bead = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 14),
+      new THREE.MeshBasicMaterial({ color: 0x9ff5ec, transparent: true, opacity: 0.95 }));
+    bead.visible = false;
+    scene.add(bead);
+
+    /* ---- 镜头 ---- */
+    function applyCam() {
+      var sp = orbit.radius, ph = orbit.phi, th = orbit.theta;
+      camera.position.set(
+        target.x + sp * Math.sin(ph) * Math.sin(th),
+        target.y + sp * Math.cos(ph),
+        target.z + sp * Math.sin(ph) * Math.cos(th)
+      );
+      camera.lookAt(target);
+    }
+    applyCam();
+
+    var dragging = false, lastX = 0, lastY = 0, moved = 0, idleAt = 0;
+    var hoverNd = null, activeNd = null;
+    var raycaster = new THREE.Raycaster();
+    var pointer = new THREE.Vector2(-2, -2);
+
+    el.addEventListener("pointerdown", function (e) {
+      dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY;
+      el.style.cursor = "";
+      stage.classList.add("grabbing");
+      if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener("pointermove", function (e) {
+      var rc = el.getBoundingClientRect();
+      pointer.x = ((e.clientX - rc.left) / rc.width) * 2 - 1;
+      pointer.y = -((e.clientY - rc.top) / rc.height) * 2 + 1;
+      if (!dragging) return;
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      moved += Math.abs(dx) + Math.abs(dy);
+      /* 秒哒链路是按默认机位排的版式，镜头给一个能转但转不散的范围；
+         能力总轴是各向同性的环，随便转 */
+      var thLim = mode === "miaoda" ? 0.5 : 1e9;
+      orbit.theta = Math.max(CAM.theta - thLim, Math.min(CAM.theta + thLim, orbit.theta - dx * 0.0062));
+      var phLo = mode === "miaoda" ? CAM.phi - 0.26 : 0.5;
+      var phHi = mode === "miaoda" ? CAM.phi + 0.26 : 1.15;
+      orbit.phi = Math.max(phLo, Math.min(phHi, orbit.phi - dy * 0.005));
+      orbitT.theta = orbit.theta; orbitT.phi = orbit.phi;
+      idleAt = performance.now();
+    });
+    el.addEventListener("pointerup", function (e) {
+      dragging = false;
+      idleAt = performance.now();
+      stage.classList.remove("grabbing");
+      if (el.releasePointerCapture) { try { el.releasePointerCapture(e.pointerId); } catch (err) {} }
+      if (moved < 6) pick();
+    });
+    el.addEventListener("pointerleave", function () { pointer.set(-2, -2); });
+    el.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      /* 缩放范围收窄：再近环会顶到面板边缘，再远标签要挤成一团 */
+      orbit.radius = Math.max(CAM.radius * 0.9, Math.min(CAM.radius * 1.22, orbit.radius + e.deltaY * 0.012));
+      orbitT.radius = orbit.radius;
+      idleAt = performance.now();
+    }, { passive: false });
+
+    function pickAt(objs) {
+      raycaster.setFromCamera(pointer, camera);
+      var hits = raycaster.intersectObjects(objs, false);
+      for (var i = 0; i < hits.length; i++) {
+        var nd = hits[i].object.userData.nd;
+        if (nd && !nd.dim) return nd;
+      }
+      return null;
+    }
+    function pick() {
+      var nd = pickAt(hitList);
+      if (!nd) return;
+      if (mode === "bus") {
+        if (nd.kind === "skill" || nd.hot) { setMode("miaoda"); showStep(Math.max(0, skillNodes.indexOf(nd))); }
+        else showSel(nd.id);
+      } else {
+        var i = skillNodes.indexOf(nd);
+        if (i >= 0) showStep(i);
+      }
+    }
+
+    /* ---- 布局 ---- */
+    var coreFade = 1, hotFade = 0;
+    /* 两种模式的版式都是按默认机位排的，切页签时回到这个机位 */
+    resetCam = function () {
+      orbitT.theta = CAM.theta; orbitT.phi = CAM.phi; orbitT.radius = CAM.radius;
+      idleAt = performance.now();
+    };
+    sync3d = function () {
+      var isM = mode === "miaoda";
+      chain.visible = isM;
+      bead.visible = isM;
+      ringBus.visible = !isM;
+      for (var i = 0; i < nodes.length; i++) {
+        var nd = nodes[i];
+        nd.to.copy(isM ? nd.miaoda : nd.bus);
+        nd.dim = isM && !(nd.kind === "skill" || nd.hot);
+        nd.chip.hidden = nd.dim;               /* 秒哒实战里非主角的节点整个退场 */
+        nd.chip.classList.toggle("on", isM ? nd.si === step : nd.id === sel);
+        setChip(nd, isM);
+      }
+      activeNd = isM ? skillNodes[step] : (sel ? byId(sel) : null);
+      hoverNd = null;
+    };
+
+    /* ---- 节点名：DOM 跟着 3D 投影走 ---- */
+    var _pv = new THREE.Vector3(), _vis = [];
+    function placeChips() {
+      var lw = w(), lh = h();
+      /* 窄屏放不下这十个名字，只留右侧面板 */
+      if (lw < 600) { labels.classList.add("off"); return; }
+      labels.classList.remove("off");
+      var bandCy = (34 + lh - 78) / 2;
+
+      /* 第一遍：先把屏幕位置和真实尺寸量出来，摆位要用到邻居 */
+      _vis.length = 0;
+      for (var i = 0; i < nodes.length; i++) {
+        var nd = nodes[i];
+        if (nd.dim) continue;
+        _pv.copy(nd.mesh.position).project(camera);
+        var x = (_pv.x * 0.5 + 0.5) * lw, y = (0.5 - _pv.y * 0.5) * lh;
+        _vis.push({ nd: nd, x: x, y: y,
+                    cw: nd.chip.offsetWidth || 110, chh: nd.chip.offsetHeight || 39 });
+      }
+
+      /* 第二遍：按各自模式摆位 */
+      for (var k = 0; k < _vis.length; k++) {
+        var v = _vis[k], cw = v.cw, chh = v.chh;
+        v.px = v.x; v.py = v.y;
+        if (mode === "bus") {
+          /* 环上：沿节点到环心的反方向推出去，推开距离按标签矩形在径向上的支撑长度算 */
+          var rx = v.x - lw / 2, ry = v.y - bandCy, rl = Math.sqrt(rx * rx + ry * ry) || 1;
+          var ux = rx / rl, uy = ry / rl;
+          var gap = 15 + Math.abs(ux) * cw / 2 + Math.abs(uy) * chh / 2;
+          v.px = v.x + ux * gap; v.py = v.y + uy * gap;
+        } else {
+          /* 链路上：沿链路法线错开，相邻一上一下。法线跟着投影走，镜头怎么转都不会叠 */
+          var a = _vis[k - 1] || v, b = _vis[k + 1] || v;
+          var dx = b.x - a.x, dy = b.y - a.y, dl = Math.sqrt(dx * dx + dy * dy);
+          var nx = dl > 1 ? -dy / dl : 0, ny = dl > 1 ? dx / dl : 1;
+          var s = (k % 2 ? 1 : -1) * (chh / 2 + 14);
+          v.px = v.x + nx * s; v.py = v.y + ny * s;
+        }
+      }
+
+      /* 第三遍：夹回面板内（顶栏和七步导航条下面都不放），再落位 */
+      for (var m = 0; m < _vis.length; m++) {
+        var w2 = _vis[m], cw2 = w2.cw, chh2 = w2.chh;
+        /* 顶栏 34 是页签那条，底部 78 是七步导航条；别让标签钻到它们底下 */
+        var topLim = 34, botLim = lh - (mode === "bus" ? 30 : 78);
+        var tx = Math.max(cw2 / 2 + 6, Math.min(lw - cw2 / 2 - 6, w2.px));
+        var ty = Math.max(topLim + chh2 / 2, Math.min(botLim - chh2 / 2, w2.py));
+        w2.nd.chip.style.transform = "translate(" + (tx - cw2 / 2) + "px," + (ty - chh2 / 2) + "px)";
+      }
+    }
+
+    /* ---- 每帧 ---- */
+    function frame(t) {
+      /* 能力总轴是环，自转好看；秒哒实战是排好的链路，转起来就散了 */
+      if (!dragging && mode === "bus" && performance.now() - idleAt > 2400) orbitT.theta += 0.0011;
+      orbit.theta += (orbitT.theta - orbit.theta) * 0.1;
+      orbit.phi += (orbitT.phi - orbit.phi) * 0.1;
+      orbit.radius += (orbitT.radius - orbit.radius) * 0.1;
+      applyCam();
+      camera.updateMatrixWorld();
+
+      for (var i = 0; i < nodes.length; i++) {
+        var nd = nodes[i];
+        nd.mesh.position.lerp(nd.to, 0.085);
+        var want = nd === activeNd ? 1.55 : (nd === hoverNd ? 1.3 : 1);
+        if (nd.dim) want *= 0.7;
+        nd.mesh.scale.lerp(_s.set(want, want, want), 0.14);
+        nd.mat.opacity += ((nd.dim ? 0 : 1) - nd.mat.opacity) * 0.11;
+        var p = nd.mesh.position, o = i * 6;
+        linkPos[o + 3] = p.x; linkPos[o + 4] = p.y; linkPos[o + 5] = p.z;
+      }
+      linkGeo.attributes.position.needsUpdate = true;
+
+      if (chain.visible) {
+        for (var k = 0; k < skillNodes.length; k++) {
+          var q = skillNodes[k].mesh.position, o2 = k * 3;
+          chainPos[o2] = q.x; chainPos[o2 + 1] = q.y; chainPos[o2 + 2] = q.z;
+        }
+        chainGeo.attributes.position.needsUpdate = true;
+        bead.position.lerp(skillNodes[step].mesh.position, 0.1);
+      }
+
+      /* 秒哒实战里内核退到背景，链路上来。辐条跟着一起退，只留指向秒哒的那一根 */
+      var isM = mode === "miaoda";
+      coreFade += ((isM ? 0.42 : 1) - coreFade) * 0.09;
+      hotFade += ((isM ? 1 : 0) - hotFade) * 0.09;
+      coreWire.material.opacity = 0.32 * coreFade;
+      logoSprite.material.opacity = coreFade;
+      linkMat.opacity = 0.32 * coreFade;
+      hotLine.visible = hotFade > 0.02;
+      hotLine.material.opacity = 0.6 * hotFade;
+      if (hotNd) {
+        var hp = hotGeo.attributes.position.array, hq = hotNd.mesh.position;
+        hp[3] = hq.x; hp[4] = hq.y; hp[5] = hq.z;
+        hotGeo.attributes.position.needsUpdate = true;
+      }
+      coreWire.rotation.y = t * 0.2;
+      coreWire.rotation.x = Math.sin(t * 0.32) * 0.14;
+      glow.scale.setScalar(5.6 + Math.sin(t * 1.3) * 0.22);
+      glow.material.opacity = coreFade;
+
+      placeChips();
+
+      if (!dragging) {
+        hoverNd = pickAt(hitList);
+        el.style.cursor = hoverNd ? "pointer" : "";
+      }
+    }
+
+    function resize() {
+      var cw = stage.clientWidth, ch = stage.clientHeight;
+      if (!cw || !ch) return;
+      camera.aspect = cw / ch;
+      camera.updateProjectionMatrix();
+      renderer.setSize(cw, ch);
+    }
+    window.addEventListener("resize", resize);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+
+    /* ---- 循环：只在本节进入视口时才渲染，别和键盘那套抢 GPU ---- */
+    var clock = new THREE.Clock();
+    var onScreen = false, started = false;
+    function loop() {
+      requestAnimationFrame(loop);
+      if (!onScreen) return;
+      try {
+        frame(clock.getElapsedTime());
+        renderer.render(scene, camera);
+      } catch (err) {
+        onScreen = false;
+        bail("渲染失败：" + (err && err.message ? err.message : String(err)));
+      }
+    }
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (es) {
+        onScreen = es[0].isIntersecting;
+        if (onScreen && !started) { started = true; loop(); }
+      }, { rootMargin: "180px" }).observe(stage);
+    } else {
+      onScreen = true; started = true; loop();
+    }
+
+    /* 中文字体到位后节点名会重新排版，浏览器自己会重排，这里不用管 */
+  })();
+
+  /* ---------------- 启动 ---------------- */
+  setMode("bus");
+})();
+</script>
+</body>
+</html>
