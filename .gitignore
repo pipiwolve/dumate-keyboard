@@ -1,3 +1,5 @@
 .DS_Store
 .vercel
 .env*
+tools/shots/work/
+tools/shots/node_modules/

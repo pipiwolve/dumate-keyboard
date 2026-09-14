@@ -8,6 +8,8 @@
 
 静态截图和动图都在 `shots/`，用无头 Chrome 在本机 1440 宽视口实拍，未做修饰。动图走 CDP screencast 抓帧、ffmpeg 合成，时间轴跟真实播放一致，没有后期加速对不上的地方（`speed` 只做等比压缩，不改帧序）。
 
+五张动图可以重新录，脚本在 `tools/shots/`，见那层的 README。
+
 产品口径、硬件规格、出厂键位的完整定义在 vault 里的 `智能键盘-产品梳理与交互展示.md`。那份笔记不在本仓库内，所以本仓库只能保证页面层面的事实自洽，涉及对外口径的问题要回 vault 核对。
 
 ## 页面结构
@@ -199,9 +201,10 @@ demo/
 ├── img/                页面引用的 12 张图（图标、眨眼精灵图、键盘渲染图、Dukey 截图、榜单图、秒哒七步 ×7）
 ├── vendor/             three.min.js（r160）
 ├── shots/              README 用的截图 8 张 + 动图 5 张，不进部署
+├── tools/shots/        动图录制脚本（CDP screencast + ffmpeg），不进部署
 ├── _archive/           上一版整页备份与弃用素材，不进部署
-├── .vercelignore       挡 _archive/、shots/、README.md
-├── .gitignore          挡 .DS_Store、.vercel、.env*
+├── .vercelignore       挡 _archive/、shots/、tools/、README.md
+├── .gitignore          挡 .DS_Store、.vercel、.env*、tools/shots/work、tools/shots/node_modules
 ├── .vercel/            vercel link 生成的本地项目关联，git 已忽略
 ├── .env.local          vercel link 拉下的 OIDC token，git 已忽略
 └── README.md

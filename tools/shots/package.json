@@ -1,0 +1,12 @@
+{
+  "name": "dumate-keyboard-shots",
+  "private": true,
+  "description": "Records the README's screenshots and GIFs from the page",
+  "scripts": {
+    "scene": "node scene-tour.js",
+    "encode": "node re-encode.js"
+  },
+  "dependencies": {
+    "ws": "^8.21.3"
+  }
+}
