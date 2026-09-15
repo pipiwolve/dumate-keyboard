@@ -57,6 +57,15 @@
     .topnav .logo img { width: 30px; height: 30px; border-radius: 9px; }
     .topnav .logo b { font-size: 14px; letter-spacing: .01em; }
     .topnav .logo span { font-size: 11px; color: var(--ink-3); display: block; margin-top: -2px; }
+    /* 联名方封套：只有开着联名方时才有这两件（.has-partner 由脚本挂上） */
+    .topnav .logo .logo-sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; flex: none; }
+    .topnav .logo img.logo-partner { width: auto; height: 18px; border-radius: 0; }
+    /* 窄屏：顶栏放不下三行信息，先让位给联名方字标，再让位给整体不溢出 */
+    @media (max-width: 620px) { .has-partner .topnav .logo span { display: none; } }
+    @media (max-width: 440px) {
+      .has-partner .topnav .logo .logo-sep,
+      .has-partner .topnav .logo img.logo-partner { display: none; }
+    }
     .topnav nav { display: flex; gap: 4px; overflow-x: auto; }
     .topnav nav a {
       flex: none; text-decoration: none; color: var(--ink-2);
@@ -203,6 +212,34 @@
     }
     .stat b { display: block; font-size: 22px; letter-spacing: -.01em; }
     .stat span { font-size: 12px; color: var(--ink-3); }
+
+    /* hero 底部合作方条：各方并排，竖线分隔（联名方开着时多一格） */
+    .brands {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px;
+      width: fit-content; max-width: 100%;
+      margin-top: 40px; padding: 15px 22px;
+      background: var(--white); border: 1px solid var(--line);
+      border-radius: 14px; box-shadow: var(--shadow);
+    }
+    .brands > .bl { font-size: 12px; color: var(--ink-3); letter-spacing: .06em; flex: none; }
+    .brands .brow { display: flex; align-items: center; flex-wrap: wrap; }
+    .brands .b {
+      display: flex; align-items: center; gap: 9px;
+      padding: 0 24px; border-left: 1px solid var(--line-2);
+      color: var(--ink-2); white-space: nowrap;
+    }
+    .brands .b:first-child { border-left: 0; padding-left: 0; }
+    .brands .b b { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .brands .b b.wm { letter-spacing: .04em; }
+    .brands .b img.ico { width: 22px; height: 22px; border-radius: 6px; }
+    .brands .b img.mark { height: 17px; width: auto; }
+    /* 窄屏：卡片改为整宽，标签独占一行，合作各方自然折行 */
+    @media (max-width: 620px) {
+      .brands { display: block; width: auto; }
+      .brands > .bl { display: block; margin-bottom: 11px; }
+      .brands .brow { gap: 12px 20px; }
+      .brands .b { border-left: 0; padding: 0; }
+    }
 
     /* ============================================================
        Misc atoms
@@ -829,7 +866,7 @@
     <img src="img/dumate-icon.png" alt="DuMate" />
     <div>
       <b>DuMate 智能键盘</b>
-      <span>启明云端 × 百度 DuMate × 绿联</span>
+      <span>启明云端 × 百度 DuMate</span>
     </div>
   </div>
   <nav>
@@ -867,6 +904,14 @@
       <figure class="hero-visual">
         <img src="img/keyboard-3d.png" alt="DuMate 智能键盘俯视渲染：机身正中是 1.5 寸圆屏与金属旋钮，左右各三颗蓝色机械键（1 / 2 / Record、Reject / ○ / 回车发送）" />
       </figure>
+    </div>
+
+    <div class="brands">
+      <span class="bl">合作方</span>
+      <div class="brow">
+        <span class="b"><img class="ico" src="img/dumate-icon.png" alt="" /><b>百度 DuMate</b></span>
+        <span class="b"><b class="wm">启明云端</b></span>
+      </div>
     </div>
 
     <div class="grid g4">
@@ -1333,6 +1378,57 @@
 <div class="lb" id="lb"><img alt="" /></div>
 
 <script src="vendor/three.min.js"></script>
+<script>
+    /* ============================================================
+       联名方封套
+       主线（默认）不带第三方联名，页面静态部分只有「启明云端 × 百度 DuMate」。
+       要出联名版：URL 加 ?partner=lenovo，或把 WANT 填成 'lenovo' 再发布。
+       加一档新联名方 = 往 PARTNERS 里加一条，别去动上面的 HTML。
+       ============================================================ */
+    (function () {
+      var PARTNERS = {
+        lenovo: { name: '联想', logo: 'img/lenovo-logo.png', alt: 'Lenovo 联想' }
+      };
+      var WANT = '';   // 主线留空；冻结成某一版再填
+
+      var key = new URLSearchParams(location.search).get('partner') || WANT;
+      var p = PARTNERS[key];
+      if (!p) return;
+
+      document.documentElement.classList.add('has-partner');
+
+      // 顶栏副标题：接在「启明云端 × 百度 DuMate」后面
+      var sub = document.querySelector('.topnav .logo div > span');
+      if (sub) sub.textContent += ' × ' + p.name;
+
+      // 顶栏字标：分隔线 + 联名方 mark
+      var logo = document.querySelector('.topnav .logo');
+      if (logo) {
+        var sep = document.createElement('span');
+        sep.className = 'logo-sep';
+        sep.setAttribute('aria-hidden', 'true');
+        var st = document.createElement('img');
+        st.className = 'logo-partner';
+        st.src = p.logo;
+        st.alt = p.alt;
+        logo.appendChild(sep);
+        logo.appendChild(st);
+      }
+
+      // 首屏合作方条：追加一格
+      var row = document.querySelector('.brands .brow');
+      if (row) {
+        var cell = document.createElement('span');
+        cell.className = 'b';
+        var mk = document.createElement('img');
+        mk.className = 'mark';
+        mk.src = p.logo;
+        mk.alt = p.alt;
+        cell.appendChild(mk);
+        row.appendChild(cell);
+      }
+    })();
+</script>
 <script>
     (function () {
       function __fatal(msg) {
