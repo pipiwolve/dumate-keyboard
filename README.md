@@ -200,7 +200,7 @@ git config user.email wa203314@outlook.com
 ```
 demo/
 ├── index.html          页面本体，3278 行 / 153KB
-├── img/                页面引用的 13 张图（图标、眨眼精灵图、键盘渲染图、Dukey 截图、榜单图、秒哒七步 ×7、联名方字标）
+├── img/                页面引用的 14 张图（图标、眨眼精灵图、键盘渲染图、Dukey 截图、榜单图、秒哒七步 ×7、启明云端字标、联名方字标）
 ├── vendor/             three.min.js（r160）
 ├── shots/              README 用的截图 8 张 + 动图 5 张，不进部署
 ├── tools/shots/        动图录制脚本（CDP screencast + ffmpeg），不进部署

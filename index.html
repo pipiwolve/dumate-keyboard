@@ -230,9 +230,10 @@
     }
     .brands .b:first-child { border-left: 0; padding-left: 0; }
     .brands .b b { font-size: 14px; font-weight: 600; color: var(--ink); }
-    .brands .b b.wm { letter-spacing: .04em; }
     .brands .b img.ico { width: 22px; height: 22px; border-radius: 6px; }
     .brands .b img.mark { height: 17px; width: auto; }
+    /* 与文字并排出镜的标，高度对齐 .ico */
+    .brands .b img.mark-lg { height: 22px; width: auto; }
     /* 窄屏：卡片改为整宽，标签独占一行，合作各方自然折行 */
     @media (max-width: 620px) {
       .brands { display: block; width: auto; }
@@ -910,7 +911,7 @@
       <span class="bl">合作方</span>
       <div class="brow">
         <span class="b"><img class="ico" src="img/dumate-icon.png" alt="" /><b>百度 DuMate</b></span>
-        <span class="b"><b class="wm">启明云端</b></span>
+        <span class="b"><img class="mark-lg" src="img/qiming-logo.png" alt="" /><b>启明云端</b></span>
       </div>
     </div>
 
